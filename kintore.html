@@ -122,7 +122,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);fon
 .rday .rdm{border-top:1px dashed var(--line);padding-top:6px;color:var(--fg)}
 header.top{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .appbar{position:sticky;top:0;z-index:820;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-.abin{max-width:720px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.abin{max-width:720px;margin:0 auto;padding:6px 16px 8px;display:flex;flex-direction:column;gap:4px}
+.abrow1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.abrow2{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{font:inherit;font-size:17px;font-weight:700;letter-spacing:.03em;margin-right:4px;white-space:nowrap;border:0;background:none;color:var(--fg);padding:4px 2px;cursor:pointer}
 .hleft{display:flex;align-items:center;gap:2px;min-width:0}
 .hico{position:relative;width:32px;height:32px;border:0;background:none;color:var(--fg);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:0}
@@ -186,30 +188,43 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .viewrow .viewsw{flex:1;margin:0}
 .viewrow #freqCondBtn{flex:none;white-space:nowrap}
 .viewrow #freqCondBtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.scrollhead{display:flex;justify-content:center;margin-bottom:8px}
+.scrollhead .mtbtn{border:1px solid var(--line);background:var(--panel2);color:inherit;cursor:pointer;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700}
+.scrollbox{max-height:calc(10 * 64px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.scrollbox .lmon{position:sticky;top:0;background:var(--panel);z-index:1}
 .days .monfoot{grid-column:1/-1;margin-top:6px}
 .day.out{opacity:.45}
 .viewsw{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
 .viewsw button{border:0;background:var(--panel2);padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted)}
 .viewsw button.on{background:var(--sel);color:var(--sel-ink)}
 .days.list{display:flex;flex-direction:column;gap:6px}
-.lrow{position:relative;display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:8px 10px}
-.lrow{grid-template-columns:4.2em minmax(0,1fr) auto}.lplan{align-self:center;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;color:var(--fg);white-space:nowrap}.tplsaverow{display:flex;align-items:center;gap:6px;margin-top:8px}.tplsaverow input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:5px 8px}
+.lrow{position:relative;text-align:left;width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:12px}
+.lplan{align-self:center;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;color:var(--fg);white-space:nowrap}.tplsaverow{display:flex;align-items:center;gap:6px;margin-top:8px}.tplsaverow input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:5px 8px}
 .ubtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.uopt.uedit{display:inline-flex;align-items:center;gap:6px;padding-right:6px}.uopt.uedit .tclose{width:22px;height:22px;font-size:11px}
 .wset{position:relative}.sgrip{position:absolute;left:2px;top:4px;color:var(--muted);font-size:15px;line-height:1;padding:4px;cursor:grab;touch-action:none;user-select:none}
 .lplan.on{border-color:var(--accent)}.lppanel{position:relative;padding-right:44px}.lppanel .lpx{position:absolute;top:8px;right:8px}.lplan .tv{font-size:9px;color:var(--muted)}
 .lrow.today{border-color:var(--accent)}
 .lrow.selected{border-color:var(--sel);box-shadow:inset 0 0 0 1.5px var(--sel)}
 .lrow.bad{border-color:var(--bad)}
-.lhead{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.lhdr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;cursor:pointer}
+.lhead{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:0 0 4.2em;min-width:0}
 .ldate{font-family:var(--f-num);font-size:20px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .lrow.today .ldate{color:var(--accent)}
 .ldow{font-size:12px;font-weight:700;color:var(--muted)}
 .ldow.sun{color:var(--bad)} .ldow.sat{color:#3c74c8}
 .lhead .dt{font-size:10px;border:1px solid currentColor;border-radius:4px;padding:0 4px;font-weight:700}
+.lmark{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;margin-left:2px}
 .lmemo{font-size:11px;color:var(--accent)}
-.lchips{display:flex;flex-wrap:wrap;gap:4px;min-width:0;align-self:center}
+.lchips{display:flex;flex-wrap:wrap;gap:4px;min-width:0;align-self:center;flex:1}
 .lchip{color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;line-height:1.3;overflow-wrap:anywhere}
 .lchips .rest{color:var(--muted);font-size:13px}
+.lcaret{color:var(--muted);font-size:12px;flex:none}
+.lcard{padding:0 10px 12px;border-top:1px solid var(--line);margin-top:2px}
+.lcardh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px}
+.lcardh .lcy{font-family:var(--f-num);font-size:17px;font-weight:700}
+.lcardh .sharebtn{margin-left:auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:0;flex:none}
+.lcard .dsum{margin-top:8px}
+.lcard .dview{margin-top:10px;display:flex;flex-direction:column;gap:10px}
 .lrow .flag{top:6px;right:6px}
 .day{min-width:0;overflow:hidden;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:6px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:84px;position:relative}
 .day .dow{font-size:11px;color:var(--muted);font-weight:700}
@@ -245,15 +260,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .day.cday .dn{font-size:14px}
 .day.cday .ctag{height:12px;display:flex;justify-content:center;max-width:100%;overflow:hidden}
 .day.cday .ctag .dt{font-size:8px;padding:0 2px;line-height:11px}
-.hright{display:flex;align-items:center;gap:6px;min-width:0}
-.appbar .acct{flex-wrap:nowrap;gap:5px;min-width:0}
-.appbar .acct .sync{display:inline-flex;align-items:center;gap:4px;font-size:11px;min-width:0}
-.appbar .acct .syncmsg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6em}
-.appbar .acct #authBtn{padding:4px 9px;font-size:12px;white-space:nowrap;flex:none}
-@media (max-width:460px){.appbar .acct .syncmsg{display:none}}
-.hright>*{flex:none}
+.appbar .acct{flex-wrap:nowrap;gap:8px;min-width:0}
+.appbar .acct .sync{display:inline-flex;align-items:center;gap:4px;font-size:11px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .acct #authBtn{padding:4px 10px;font-size:12px;white-space:nowrap;flex:none}
 @media (max-width:500px){
- .appbar .abin{padding-inline:8px;gap:4px}
+ .appbar .abin{padding-inline:8px}
  .appbar .brand{font-size:15px}
  .appbar .htimer{padding:2px 3px 2px 7px;gap:2px}
  .appbar .htimer .ttime{font-size:16px;min-width:2.1em}
@@ -261,7 +272,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .appbar .hleft{gap:1px}
  .appbar .acct #authBtn{padding:3px 8px}
 }
-@media (max-width:384px){.appbar .acct .sync{display:none}}
+@media (max-width:360px){.appbar .acct .sync{display:none}}
 .cdots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:0 3px;max-width:100%}
 .cdot{width:7px;height:7px;border-radius:50%}
 .cmore{font-size:9px;font-weight:700;line-height:7px;color:var(--muted)}
@@ -272,7 +283,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .cph .cpd{font-family:var(--f-num);font-size:20px;font-weight:700}
 .cph .dt{font-size:10px;border:1px solid currentColor;border-radius:6px;padding:0 5px;font-weight:700}
 .cph .cpgo{margin-left:auto}
-.lright{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;align-self:center}.lmemos{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
+.lright{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;align-self:center;flex:1}.lmemos{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
 .mmemo{display:flex;flex-direction:column;gap:2px}.mmemo .dmt{font-size:14px}
 .popcard.imgpop{padding:8px;position:relative}.imgpop img{display:block;width:100%;height:auto;border-radius:8px;-webkit-touch-callout:default;user-select:auto}.imgpop .popx{position:absolute;top:12px;right:12px;z-index:1}
 .cpn{font-size:12px;color:var(--muted);white-space:pre-wrap}
@@ -659,7 +670,7 @@ textarea.amemo{min-height:40px;resize:none;overflow:hidden}
 .lname{font:inherit;font-size:11px;font-weight:700;margin:0 4px 0 3px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--muted);vertical-align:1px}
 .lnform{display:flex;gap:6px;align-items:center}.lnform input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:3px 6px}
 a.mlink{color:#4ea1ff;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
-.lgroups{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lgroups{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
 .lgrp{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.lgrp .lchips{justify-content:flex-start}
 .lgl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em}
 .lnone{font-size:12px;color:var(--muted)}
@@ -742,20 +753,23 @@ body.catopen #catSec{padding-bottom:80px}body.catopen #editBtn{position:fixed;ri
 
 <header class="appbar" id="appbar">
   <div class="abin">
-    <div class="hleft"><button class="brand" id="hBrand" aria-label="メニュー画面に戻る">筋トレログ</button>
-      <button class="hico" id="hUndo" aria-label="ひとつ前に戻す" title="ひとつ前に戻す"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-      <button class="hico" id="hRedo" aria-label="やり直す（進む）" title="やり直す（進む）"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
-      <button class="hico" id="hTrash" aria-label="ごみ箱" title="ごみ箱"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg><span class="hbadge" id="hTrashN" hidden></span></button>
+    <div class="abrow1">
+      <button class="brand" id="hBrand" aria-label="メニュー画面に戻る">筋トレログ</button>
+      <div class="acct" id="acct"><span class="sync" id="sync"><span class="sync-dot"></span>確認中…</span><button class="ghost" id="authBtn">ログイン</button></div>
     </div>
-    <div class="hright">
-    <div class="acct" id="acct"><span class="sync" id="sync"><span class="sync-dot"></span>確認中…</span><button class="ghost" id="authBtn">ログイン</button></div>
-    <div class="htimer" id="htimer">
-      <span class="hl">休憩</span>
-      <button class="ttime" id="tTime" aria-label="休憩の時間を変える">3:00</button>
-      <span class="tedit2" id="tEdit" hidden><input type="text" inputmode="numeric" id="tEM" maxlength="2" aria-label="分"><span class="tcolon">:</span><input type="text" inputmode="numeric" id="tES" maxlength="2" aria-label="秒"></span>
-      <button class="ticon play" id="tStart" aria-label="スタート">▶</button>
-      <button class="ticon" id="tReset" aria-label="最初からやり直す">↻</button>
-    </div>
+    <div class="abrow2">
+      <div class="hleft">
+        <button class="hico" id="hUndo" aria-label="ひとつ前に戻す" title="ひとつ前に戻す"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button class="hico" id="hRedo" aria-label="やり直す（進む）" title="やり直す（進む）"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        <button class="hico" id="hTrash" aria-label="ごみ箱" title="ごみ箱"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg><span class="hbadge" id="hTrashN" hidden></span></button>
+      </div>
+      <div class="htimer" id="htimer">
+        <span class="hl">休憩</span>
+        <button class="ttime" id="tTime" aria-label="休憩の時間を変える">3:00</button>
+        <span class="tedit2" id="tEdit" hidden><input type="text" inputmode="numeric" id="tEM" maxlength="2" aria-label="分"><span class="tcolon">:</span><input type="text" inputmode="numeric" id="tES" maxlength="2" aria-label="秒"></span>
+        <button class="ticon play" id="tStart" aria-label="スタート">▶</button>
+        <button class="ticon" id="tReset" aria-label="最初からやり直す">↻</button>
+      </div>
     </div>
   </div>
 </header>
@@ -764,11 +778,6 @@ body.catopen #catSec{padding-bottom:80px}body.catopen #editBtn{position:fixed;ri
   <!-- ===== メニュー ===== -->
   <div class="tabpage" id="tabMenu">
   <section class="panel">
-    <div class="weeknav">
-      <button class="navbtn" id="prevP" aria-label="前の期間">‹</button>
-      <div class="pinfo"><div class="pselrow"><select class="psel" id="pSel" aria-label="表示する期間" hidden></select><button class="psel ppick" id="pPick" aria-haspopup="listbox"></button><button class="kebab" id="pMore" hidden>⋮</button></div><div class="plist" id="pList" hidden></div><div class="note" id="plen"></div><div class="prename" id="pRename" hidden></div></div>
-      <button class="navbtn" id="nextP" aria-label="次の期間">›</button>
-    </div>
     <div class="btnrow" style="margin-bottom:10px">
       <button class="ghost" id="todayP" hidden>今日のメニュー</button>
     </div>
@@ -788,7 +797,7 @@ body.catopen #catSec{padding-bottom:80px}body.catopen #editBtn{position:fixed;ri
         <button class="ghost" id="pCancel">やめる</button>
       </div>
     </div>
-    <div class="viewrow"><div class="viewsw" role="group" aria-label="表示の切り替え"><button id="vList">リスト</button><button id="vCal">カレンダー</button></div><button class="ghost" id="freqCondBtn">条件</button></div>
+    <div class="viewrow"><div class="viewsw" role="group" aria-label="表示の切り替え"><button id="vList">リスト</button><button id="vCal">カレンダー</button><button id="vScroll">表示</button></div><button class="ghost" id="freqCondBtn">条件</button></div>
     <div id="freqCondPanel"></div>
     <div class="days" id="days"></div>
   </section>
@@ -935,7 +944,8 @@ function setDayStore(k,id){if(id)dayStore[k]=id;else delete dayStore[k];touch()}
 const storeChip=k=>{const s=storeOf(k);return s?el("span",{class:"stchip"},s.name):null};
 function addStore(name){const s={id:uid(),name:name||""};stores.push(s);touch();return s}
 function delStore(id){stores=stores.filter(s=>s.id!==id);Object.keys(dayStore).forEach(k=>{if(dayStore[k]===id)delete dayStore[k]});touch()}
-let viewMode=(()=>{try{const v=localStorage.getItem("kintore-view");if(v==="list"||v==="cal")return v}catch(e){}return "cal"})();
+let viewMode=(()=>{try{const v=localStorage.getItem("kintore-view");if(v==="list"||v==="cal"||v==="scroll")return v}catch(e){}return "cal"})();
+let rowOpen=new Set(),scrollJump=true;
 let statsZero=false,editRuleId=null,openDays=new Set(),editing=false,openArch=null,perMode=null;
 let freqConds=[],freqCondId=null,freqCondOpen=false,freqCondEdit=null,freqCondName="",freqCondSel=new Set(),freqView="strip",freqCalM=null;
 let curId=null,sel=todayK;
@@ -967,9 +977,7 @@ function chipsFor(dk){const ids=visIds(dk),cs=allMode?covering(dk):[];
   const box=el("div",{class:"lgroups"});
   cs.forEach(q=>{const mine=ids.filter(id=>srcOf(dk,id)===q);box.append(el("div",{class:"lgrp"},el("span",{class:"lgl"},q.name||pLabel(q)),mine.length?el("div",{class:"lchips"},...mine.map(chip)):el("span",{class:"lnone"},"なし")))});
   return box}
-function pickInitial(){sel=todayK;calMonth=todayK.slice(0,7);const t=periodFor(todayK);if(t){curId=t.id;allMode=false;return}
-  // 今日がどの期間にも入っていないときは一覧表示で今日の月を出す
-  curId=null;allMode=true}
+function pickInitial(){sel=todayK;calMonth=todayK.slice(0,7);allMode=true;const t=periodFor(todayK);curId=t?t.id:null}
 function fixSel(){const p=cur();if(!p){curId=null;return}if(!inP(p,sel))sel=inP(p,todayK)?todayK:p.start}
 
 // ---------- lookups ----------
@@ -1067,62 +1075,16 @@ function render(){try{localStorage.setItem("kintore-ui",JSON.stringify({tab,sel,
 }
 function renderInner(){
   rebuildIdx();fixSel();LOGKEYS=Object.keys(logs).sort();
-  const p=cur(),results=[],badByDay={};
-  for(const{res}of results)for(const[d,m]of Object.entries(res.badDays))(badByDay[d]=badByDay[d]||[]).push(...m);
-  const s=sorted(),order=[null,...s.map(x=>x.id)],pos=allMode?0:(p?order.indexOf(p.id):-1);
-  $("prevP").disabled=pos<=0;$("nextP").disabled=pos<0||pos>=order.length-1;
-  // 期間の選択（一覧＝すべての期間）
-  if(!p&&!allMode)allMode=true;
-  const ps=$("pSel");ps.replaceChildren();
-  ps.append(el("option",{value:"__all__"},"一覧"));
-  s.forEach(x=>ps.append(el("option",{value:x.id},x.name||(parse(x.start).getFullYear()+"  "+mdk(x.start)+" – "+mdk(x.end)))));
-  // 計画の選択（自前のリスト。各計画の右の ⋮ で名前を変える）
-  $("pPick").textContent=allMode||!p?"一覧":(p.name||parse(p.start).getFullYear()+"  "+mdk(p.start)+" – "+mdk(p.end));
-  requestAnimationFrame(fitPTitle);
-  const pl=$("pList");pl.hidden=!pOpen;pl.replaceChildren();
-  if(pOpen){const row=(id,label,on)=>{const r=el("div",{class:"pli"+(on?" on":""),"data-id":id||""});
-      if(id&&renId===id){const q=P(id),ni=el("input",{type:"text",value:q.name||"","aria-label":"計画の名前"});
-        const ok=()=>{const v=ni.value.trim();if(v)q.name=v;else delete q.name;renId=null;touch();render()};
-        ni.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ok()}});
-        r.append(ni,el("button",{class:"primary mini",onclick:ok},"決定"),el("button",{class:"mini tclose","aria-label":"消す／閉じる",onclick:()=>{if(ni.value){ni.value="";ni.focus()}else{delete q.name;renId=null;touch();render()}}},"✕"));setTimeout(()=>ni.focus(),0);return r}
-      const q=id?P(id):null;
-      r.append(el("button",{class:"plb",onclick:()=>{pOpen=false;renId=null;goPeriod(id||"__all__")}},el("span",{class:"pck"},on?"✓":""),el("span",{class:"pln"},label,q&&q.name?el("small",{class:"pld"},pLabel(q,true)):null)));
-      if(id){r.append(el("button",{class:"kebab","aria-label":"メニュー",onclick:()=>{pMenuId=pMenuId===id?null:id;pDelId=null;render()}},"⋮"),el("span",{class:"pgrip","aria-label":"長押しで並び替え"},"⠿"));
-        if(pMenuId===id){const m=el("div",{class:"pmenu"});
-          if(pDelId===id)m.append(el("div",{class:"delconfirm armbox"},el("div",{class:"btnrow"},el("button",{class:"primary dyes",onclick:()=>{pMenuId=pDelId=null;pOpen=false;deletePeriod(q)}},"削除する"),el("button",{class:"ghost",onclick:()=>{pDelId=null;render()}},"戻る"))));
-          else m.append(el("button",{class:"mini",onclick:()=>{pMenuId=null;pOpen=false;curId=id;allMode=false;openEditor("edit")}},"編集"),el("button",{class:"mini",onclick:()=>{pMenuId=null;renId=id;render()}},"名前を変更"),el("button",{class:"mini del",onclick:()=>{pDelId=id;render()}},"削除"));
-          r.dataset.id="";const w=el("div",{class:"pliw","data-id":id});w.append(r,m);return w}}
-      return r};
-    pl.append(row(null,"一覧",allMode||!p));
-    sortable(pl,".pli[data-id]:not([data-id='']),.pliw",ids=>{ids.forEach((x,i)=>{const q=P(x);if(q)q.ord=i});touch();render()},{handle:".pgrip"});
-    s.forEach(x=>pl.append(row(x.id,x.name||(parse(x.start).getFullYear()+"  "+mdk(x.start)+" – "+mdk(x.end)),!allMode&&p&&p.id===x.id)));
-    pl.append(el("div",{class:"pli pliadd"},el("button",{class:"plb",onclick:()=>{pOpen=false;openEditor("new")}},el("span",{class:"pck"}),el("span",{class:"pln"},"＋ トレーニング計画を作成"))))}
-  const rn=$("pRename");rn.hidden=!(renOpen&&p&&!allMode);
-  if(!rn.hidden&&!rn.querySelector("input")){const ni=el("input",{type:"text",value:p.name||"","aria-label":"計画の名前"});
-    const ok=()=>{const v=ni.value.trim();if(v)p.name=v;else delete p.name;renOpen=false;touch();render()};
-    ni.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ok()}});
-    rn.replaceChildren(ni,el("button",{class:"primary mini",onclick:ok},"決定"),el("button",{class:"mini tclose","aria-label":"閉じる",onclick:()=>{renOpen=false;render()}},"✕"))}
-  if(rn.hidden)rn.replaceChildren();
-  ps.value=allMode?"__all__":(p?p.id:"");ps.classList.toggle("allm",allMode);
-  // 表示
-  const days=$("days");days.replaceChildren();cpShown=false;
-  $("vList").classList.toggle("on",viewMode==="list");$("vCal").classList.toggle("on",viewMode==="cal");
-  days.classList.toggle("list",viewMode==="list");
+  const p=cur();
+  // メニューの日付一覧・カレンダー・表示は、計画（期間）に関係なく常に全ての日を対象にする
+  const days=$("days");const prevScroll=viewMode==="scroll"&&$("scrollBox")?$("scrollBox").scrollTop:0;days.replaceChildren();cpShown=false;
+  $("vList").classList.toggle("on",viewMode==="list");$("vCal").classList.toggle("on",viewMode==="cal");$("vScroll").classList.toggle("on",viewMode==="scroll");
+  days.classList.toggle("list",viewMode==="list"||viewMode==="scroll");
   const condSet=condFilter(freqConds.find(c=>c.id===freqCondId));
   $("freqCondBtn").classList.toggle("active",!!condSet);
-  if(allMode){
-    const keys=allPeriodDays();
-    $("plen").textContent="";
-    if(viewMode==="list")listWeek(days,condSet)
-    else{renderMonth(days,condSet);if(isCompact())calPreview(days)}
-  } else if(!p){$("plen").textContent="";days.append(el("div",{class:"noper"},"まず期間（開始日〜終了日）を決めてください。"))}
-  else{
-    $("plen").replaceChildren(document.createTextNode((p.name?pLabel(p,true)+"・":"")+plen(p)+"日間"));$("plen").classList.toggle("named",!!p.name);
-    let keys=[];for(let i=0;i<plen(p);i++)keys.push(addK(p.start,i));
-    if(viewMode==="list")listRows(days,condSet?keys.filter(k=>condDayMatch(k,condSet)):keys,false);
-    else{renderPeriodMonths(days,p,condSet);if(isCompact())calPreview(days)}
-  }
-  renderPerEdit();
+  if(viewMode==="scroll"){listScroll(days,condSet,prevScroll)}
+  else if(viewMode==="list"){listWeek(days,condSet)}
+  else{renderMonth(days,condSet);if(isCompact())calPreview(days)}
   renderPerEdit();
 
   // selected day
@@ -1187,14 +1149,35 @@ function deletePeriod(p){
 function toastUndo(msg,undo){const t=$("toast");clearTimeout(tt);t.replaceChildren(el("span",null,msg),el("button",{class:"undo",onclick:()=>{t.classList.remove("show","act");clearTimeout(tt);undo()}},"元に戻す"));t.classList.add("show","act");tt=setTimeout(()=>t.classList.remove("show","act"),8000)}
 // ===== 日付の一覧・カレンダー =====
 function allPeriodDays(){const set=new Set();periods.forEach(q=>{for(let i=0;i<plen(q);i++)set.add(addK(q.start,i))});return [...set].sort()}
-function listRows(days,keys,monthHeads){let pm="";
-  keys.forEach((dk,i)=>{const d=parse(dk),ids=dayItems(dk),w=d.getDay(),ym=dk.slice(0,7);
+// 開いたときに表示する「その日全部」のカード（西暦・曜日・予定・共有ボタン・集計・種目/セット）
+function dayCardBody(k){
+  const d=parse(k),w=d.getDay(),ids=dayItems(k);
+  const h=el("div",{class:"lcardh"},
+    el("span",{class:"lcy"},d.getFullYear()+"年 "+(d.getMonth()+1)+"/"+d.getDate()),
+    el("span",{class:"ldow"+(w===0?" sun":"")+(w===6?" sat":"")},"("+DOW[w]+")"),
+    ...dayTagList(k).map(t=>el("span",{class:"dt",style:"color:"+t.color},t.name)),
+    el("button",{class:"sharebtn","aria-label":"この日のトレーニングを共有",title:"共有",onclick:e=>{e.stopPropagation();shareDay(k)}},SHARE_SVG()));
+  const box=el("div",{class:"lcard"},h);
+  const pn=dayPlanName(k);if(pn)box.append(el("div",{class:"dvplan"},pn));
+  if(ids.length)box.append(el("div",{class:"dsum popsum"},...dsumCells(k,ids)));
+  const body=el("div",{class:"dview"});dayViewInto(body,k);
+  if(!body.childNodes.length)body.append(el("div",{class:"note"},"この日の記録はありません。"));
+  box.append(body);
+  return box;
+}
+function listRows(days,keys,monthHeads,condSet){let pm="";
+  keys.forEach((dk,i)=>{const d=parse(dk),w=d.getDay(),ym=dk.slice(0,7);
     if(monthHeads&&ym!==pm){days.append(el("div",{class:"lmon"},d.getFullYear()+"年 "+(d.getMonth()+1)+"月"))}
     const newM=ym!==pm;pm=ym;
+    const open=rowOpen.has(dk),mark=!!(condSet&&condDayMatch(dk,condSet));
     const chips=chipsFor(dk);
-    const head=el("div",{class:"lhead"},el("span",{class:"ldate"},(!monthHeads&&(i===0||newM)?(d.getMonth()+1)+"/":"")+d.getDate()),el("span",{class:"ldow"+(w===0?" sun":"")+(w===6?" sat":"")},DOW[w]),...dayTagList(dk).map(t=>el("span",{class:"dt",style:"color:"+t.color},t.name)));
+    const head=el("span",{class:"lhead"},el("span",{class:"ldate"},(!monthHeads&&(i===0||newM)?(d.getMonth()+1)+"/":"")+d.getDate()),el("span",{class:"ldow"+(w===0?" sun":"")+(w===6?" sat":"")},DOW[w]),...dayTagList(dk).map(t=>el("span",{class:"dt",style:"color:"+t.color},t.name)),mark?el("span",{class:"lmark","aria-label":"条件に一致"}):null);
     if(notes[dk])head.append(el("span",{class:"lmemo","aria-label":"メモあり"},"✎"));
-    days.append(el("button",{class:"lrow"+(dk===todayK?" today":"")+(dk===sel?" selected":""),onclick:()=>{if(sel===dk){openDayPop(dk);return}pickDay(dk)},"aria-label":md(d)+"("+DOW[w]+")"},head,(memosOf(dk).length||notes[dk])?el("div",{class:"lright"},chips,el("div",{class:"lmemos"},...memosOf(dk).map(m=>el("div",null,"・"+m)),notes[dk]?el("div",null,"✎ "+notes[dk]):null)):chips));
+    const hdr=el("button",{class:"lhdr","aria-expanded":String(open),onclick:()=>{if(open)rowOpen.delete(dk);else rowOpen.add(dk);sel=dk;keepY(render)},"aria-label":md(d)+"("+DOW[w]+")"},
+      head,
+      open?null:((memosOf(dk).length||notes[dk])?el("span",{class:"lright"},chips,el("span",{class:"lmemos"},...memosOf(dk).map(m=>el("div",null,"・"+m)),notes[dk]?el("div",null,"✎ "+notes[dk]):null)):chips),
+      el("span",{class:"lcaret"},open?"▲":"▾"));
+    days.append(el("div",{class:"lrow"+(dk===todayK?" today":"")+(dk===sel?" selected":""),"data-k":dk},hdr,open?dayCardBody(dk):null));
   });
 }
 function toggleTagAt(k,id){const a=(dayTags[k]||[]).slice(),i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);if(a.length)dayTags[k]=a;else delete dayTags[k];touch();keepY(render)}
@@ -1266,13 +1249,24 @@ function listWeek(days,condSet){
   days.append(el("div",{class:"monhead"},el("button",{class:"navbtn","aria-label":"前の週",onclick:()=>shift(-1)},"‹"),
     el("button",{class:"mt mtbtn","aria-label":"今週に戻る",onclick:()=>{weekRef=todayK;render()}},md(mon)+" 〜 "+md(sun)+(isThis?"（今週）":"")),
     el("button",{class:"navbtn","aria-label":"次の週",onclick:()=>shift(1)},"›")));
-  const shown=condSet?keys.filter(k=>condDayMatch(k,condSet)):keys;
-  listRows(days,shown,false);
-  if(condSet&&!shown.length)days.append(el("div",{class:"noper"},"この週に該当する種目の日はありません。"))}
+  listRows(days,keys,false,condSet);}
 function renderMonth(days,condSet){
   if(!calMonth)calMonth=sel.slice(0,7);
   const [y,m]=calMonth.split("-").map(Number),n=new Date(y,m,0).getDate();
   monthGrid(days,y,m,k=>condSet?!condDayMatch(k,condSet):false,true);
+}
+// 表示：今日を中心に連続スクロールで全ての日付を見られる一覧。先頭は「今日の日付に戻る」ボタン
+function listScroll(days,condSet,prevScroll){
+  days.append(el("div",{class:"scrollhead"},el("button",{class:"mt mtbtn",onclick:()=>{scrollJump=true;render()}},"今日の日付に戻る")));
+  const box=el("div",{class:"scrollbox",id:"scrollBox"});
+  const keys=[];for(let i=-365;i<=365;i++)keys.push(addK(todayK,i));
+  listRows(box,keys,true,condSet);
+  days.append(box);
+  requestAnimationFrame(()=>{
+    const b=$("scrollBox");if(!b)return;
+    if(scrollJump){const t=b.querySelector('[data-k="'+todayK+'"]');if(t)t.scrollIntoView({block:"start"});scrollJump=false}
+    else b.scrollTop=prevScroll;
+  });
 }
 // 期間を選んでいるとき：期間がかかる月を並べて表示（期間外・条件外の日は薄く）
 function renderPeriodMonths(days,p,condSet){
@@ -2310,9 +2304,6 @@ $("recFile").addEventListener("change",async e=>{const f=e.target.files&&e.targe
   touch();render();toast(nd+"日分を追加しました"+(miss?"（見つからない種目"+miss+"件）":""))});
 document.querySelectorAll(".tabbar button").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render();window.scrollTo({top:0})}));
 // 右下の＋：種目リストの画面へ（選んでいる日に追加する）
-$("pMore").onclick=()=>{renOpen=!renOpen;render()};
-$("pPick").onclick=()=>{pOpen=!pOpen;renId=null;pMenuId=pDelId=null;render()};
-document.addEventListener("click",e=>{if(!pOpen)return;const a=$("pList"),b=$("pPick"),path=e.composedPath();if(!path.includes(a)&&!path.includes(b)){pOpen=false;renId=null;render()}});
 $("fabAdd").onclick=()=>{if(tab==="menu"){catY=window.scrollY;tab="log";catOpen=false;render();window.scrollTo({top:0});return}catOpen=true;render();window.scrollTo({top:0})};
 $("catBack2").onclick=()=>$("catBack").click();
 $("catBack").onclick=()=>{if(catOpen){catOpen=false;render();window.scrollTo({top:0});return}tab="menu";render();window.scrollTo({top:catY})};
@@ -2630,9 +2621,6 @@ function goPeriod(id){userNavigated=true;perMode=null;delAsk=false;
   if(id==null||id==="__all__"){allMode=true;calMonth=sel.slice(0,7)}
   else{const q=P(id);if(!q)return;allMode=false;curId=q.id;sel=inP(q,todayK)?todayK:q.start;calMonth=sel.slice(0,7)}
   render()}
-$("pSel").addEventListener("change",()=>goPeriod($("pSel").value));
-$("prevP").onclick=()=>{const s=sorted(),order=[null,...s.map(x=>x.id)],i=allMode?0:order.indexOf(curId);if(i>0)goPeriod(order[i-1])};
-$("nextP").onclick=()=>{const s=sorted(),order=[null,...s.map(x=>x.id)],i=allMode?0:order.indexOf(curId);if(i>=0&&i<order.length-1)goPeriod(order[i+1])};
 $("todayP").onclick=()=>{const t=periodFor(todayK);if(t){curId=t.id;sel=todayK;calMonth=todayK.slice(0,7);perMode=null;render();$("dayGroup").scrollIntoView({behavior:"smooth",block:"start"})}else{toast("今日を含む期間がありません。新しく作れます");openEditor("new");$("pStart").value=todayK;$("pEnd").value=addK(todayK,6);pNote()}};
 sortable($("wlog"),".dcard",ids=>{if(!sel)return;plan[sel]=ids;savePlan();render()},{handle:".grip"});
 sortable($("tpls"),".tpl",ids=>{const by={};templates.forEach(t=>by[t.id]=t);templates=ids.map(i=>by[i]).filter(Boolean);touch();render()},{handle:".tplh"});
@@ -2643,7 +2631,7 @@ $("tplFromDayBtn").onclick=()=>{const ids=dayItems(sel);if(!ids.length)return;co
 
 const setView=v=>{viewMode=v;try{localStorage.setItem("kintore-view",v)}catch(e){}render()};
 (()=>{const ab=document.querySelector(".appbar"),ds=$("dayStick");const set=()=>{document.documentElement.style.setProperty("--abh",(ab?ab.offsetHeight:64)+"px");document.documentElement.style.setProperty("--dsh",(ds?ds.offsetHeight:0)+"px")};set();if(window.ResizeObserver){if(ab)new ResizeObserver(set).observe(ab);if(ds)new ResizeObserver(set).observe(ds)}let lc=isCompact();window.addEventListener("resize",()=>{set();if(isCompact()!==lc){lc=isCompact();render()}})})();
-$("vList").onclick=()=>setView("list");$("vCal").onclick=()=>{calMonth=sel.slice(0,7);setView("cal")};
+$("vList").onclick=()=>setView("list");$("vCal").onclick=()=>{calMonth=sel.slice(0,7);setView("cal")};$("vScroll").onclick=()=>{scrollJump=true;setView("scroll")};
 
 $("editBtn").onclick=()=>{editing=!editing;render()};
 const addCat=()=>{const v=$("newCat").value.trim();if(!v)return;cats.push({id:uid(),kind:"f",name:v,color:COLORS[cats.filter(c=>!c.deleted).length%COLORS.length],items:[]});$("newCat").value="";saveCfg();render()};
