@@ -194,6 +194,12 @@ code.k{background:var(--surface2); padding:1px 5px; border-radius:4px; font-size
 .leaflet-tooltip.ev-tip{background:var(--surface); color:var(--ink); border:1px solid var(--border);
   border-radius:6px; padding:1px 7px; font-size:11px; font-weight:600; box-shadow:none}
 .leaflet-tooltip.ev-tip::before{display:none}
+/* 地図右上の色の説明オーバーレイ（全画面でも見える） */
+.map-cl{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:7px 9px; box-shadow:0 2px 10px rgba(0,0,0,.45); font-size:11px; max-width:180px; line-height:1.3}
+.map-cl .cl-title{font-weight:700; margin-bottom:2px}
+.map-cl .cl-bar{height:9px; border-radius:5px; margin:3px 0; border:1px solid rgba(255,255,255,.3)}
+.map-cl .cl-ends{display:flex; justify-content:space-between; color:var(--muted); font-size:10px}
+.map-cl .cl-block+.cl-block{margin-top:7px; padding-top:6px; border-top:1px solid var(--border)}
 .ev-win{font-size:12px; color:var(--ink2)}
 .ride-num{display:flex; align-items:center; justify-content:center; width:22px; height:22px;
   border-radius:50%; color:#fff; font-size:11px; font-weight:700; border:2px solid rgba(255,255,255,.8);
@@ -387,9 +393,9 @@ code.k{background:var(--surface2); padding:1px 5px; border-radius:4px; font-size
       <div class="row" style="margin-top:10px; align-items:flex-start">
         <div class="map-legend" id="mapLegend"></div>
         <div class="note" style="flex:1; min-width:200px" id="mapHint">
-          「乗降地と単価」では乗せた場所を料金で色分け（薄青＜3千≦濃青＜6千≦薄赤＜9千≦濃赤＜12千≦黒）。点をタップすると降車先(橙の点・線)・日付・単価が出て、もう一度タップでメモ・カテゴリ編集、さらにタップで消える。金のふちは外れ値。<br>
-          🏷「客カテゴリ」を選ぶと、その客だけを地図に表示（例: 台風客・電車遅延客・○○イベント終わり客）。カテゴリはデータタブの各乗車、または「＋」で新規作成。データタブの各乗車で客を分類できる。<br>
-          🎪イベントは営収とは別レイヤ。ピンの色＝規模（人数、上の凡例）。少人数でもタクシー客が多そうなイベントは紫。今の時間帯に需要があるイベントは白い太枠で強調。
+          「乗降地と単価」では乗せた場所を<b style="color:#2f6fd0">青</b>で色分け（薄い＝安い → 濃い＝高単価）。点をタップすると降車先(橙の点・線)・日付・単価が出て、もう一度タップでメモ・カテゴリ編集、さらにタップで消える。金のふちは外れ値。<br>
+          🏷「客カテゴリ」を選ぶと、その客だけを地図に表示（例: 台風客・電車遅延客・○○イベント終わり客）。カテゴリはデータタブの各乗車、または「＋」で新規作成。<br>
+          🎪イベントは<b style="color:#c62828">赤</b>で規模を色分け（薄い＝小さい → 濃い＝大きい）。少人数でもタクシー客が多そうなイベントも濃い赤。今の時間帯に需要があるイベントは白い太枠で強調。右上に色の説明を表示。
         </div>
       </div>
       <div id="mapMemoList" style="margin-top:10px"></div>
@@ -1058,17 +1064,17 @@ function enableReorder(box){
 
 /* ---------- 地図 ---------- */
 let map, layerGroup, heatLayer, mapMode='tanka';
-/* 乗車地の点を料金(単価)で色分け：薄青<3千≦濃青<6千≦薄赤<9千≦濃赤<12千≦黒 */
+/* 乗車地の点を料金(単価)で色分け：青のグラデ（薄い＝安い → 濃い＝高い） */
 function fareColor(f){
   f=+f||0;
-  if(f>=12000) return '#000000';   // 黒
-  if(f>=9000)  return '#c0392b';   // 濃い赤
-  if(f>=6000)  return '#ef9a9a';   // 薄い赤
-  if(f>=3000)  return '#1f4e9c';   // 濃い青
-  return '#8ec5f0';                 // 薄い青（3千未満）
+  if(f>=12000) return '#0a2a66';   // 濃紺（高単価）
+  if(f>=9000)  return '#13489e';
+  if(f>=6000)  return '#2f6fd0';
+  if(f>=3000)  return '#5fa0e8';
+  return '#b7d7f5';                 // 薄い青（3千未満）
 }
 const FARE_LEGEND='<div style="display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px">'+
-  [['#8ec5f0','〜3千'],['#1f4e9c','3〜6千'],['#ef9a9a','6〜9千'],['#c0392b','9〜12千'],['#000000','12千〜']]
+  [['#b7d7f5','〜3千'],['#5fa0e8','3〜6千'],['#2f6fd0','6〜9千'],['#13489e','9〜12千'],['#0a2a66','12千〜']]
    .map(([c,l])=>`<span class="small" style="display:inline-flex;align-items:center;gap:4px"><i style="width:11px;height:11px;border-radius:50%;background:${c};border:1px solid rgba(255,255,255,.5);display:inline-block"></i>${l}</span>`).join('')+'</div>';
 /* 乗車地タップの3状態サイクル: 0=乗車地のみ / 1=降車地・日付・単価(情報。複数同時に出せる) / 2=メモ・カテゴリ編集(1つだけ)
    odState[key]=0/1/2, odLayer[key]=OD線レイヤ(状態≥1), odLabel[key]=情報ラベル(状態1),
@@ -1616,13 +1622,40 @@ const EV_COLOR={prep:'--s4', in:'--s3', out:'--s2'};
 function evColor(ev){ const a=evActive(ev); return cv(a.length? (EV_COLOR[a[0].kind]||'--s5') : '--s7'); }
 /* イベントの規模（人数）で色分け。少人数でもタクシー客多そう＝taxiHotは別色 */
 const EV_SCALE=[
-  {max:1000,     col:'#8a8f98', label:'〜1千'},
-  {max:3000,     col:'#39b3c6', label:'1千〜3千'},
-  {max:6000,     col:'#f2c744', label:'3千〜6千'},
-  {max:10000,    col:'#ef8a3a', label:'6千〜1万'},
-  {max:Infinity, col:'#e23b3b', label:'1万〜'}
+  {max:1000,     col:'#f6c1c1', label:'〜1千'},
+  {max:3000,     col:'#ea8f8f', label:'1千〜3千'},
+  {max:6000,     col:'#dd5a5a', label:'3千〜6千'},
+  {max:10000,    col:'#c62828', label:'6千〜1万'},
+  {max:Infinity, col:'#8b0000', label:'1万〜'}
 ];
-const EV_TAXI_COL='#c026d3';   // 少人数でもタクシー客多そう
+const EV_TAXI_COL='#8b0000';   // 少人数でもタクシー客多そう＝濃い赤（大きいイベント扱い）
+/* 地図右上の色説明オーバーレイ（単価＝青 / イベント＝赤、表示中のものだけ出す） */
+let colorLegendCtl=null;
+function ensureColorLegend(){
+  if(!map || !window.L || colorLegendCtl) return;
+  colorLegendCtl=L.control({position:'topright'});
+  colorLegendCtl.onAdd=function(){ const d=L.DomUtil.create('div','map-cl'); d.id='mapColorLegend'; L.DomEvent.disableClickPropagation(d); return d; };
+  colorLegendCtl.addTo(map);
+}
+function updateColorLegend(){
+  ensureColorLegend();
+  const el=document.getElementById('mapColorLegend'); if(!el) return;
+  const blocks=[];
+  if(mapMode==='tanka'){
+    blocks.push(`<div class="cl-block"><div class="cl-title">🚕 乗車地の単価</div>
+      <div class="cl-bar" style="background:linear-gradient(90deg,#b7d7f5,#5fa0e8,#2f6fd0,#13489e,#0a2a66)"></div>
+      <div class="cl-ends"><span>安い</span><span>高い</span></div></div>`);
+  }
+  const eo=document.getElementById('evOn');
+  const evShown = eo && eo.checked && shownEvents().some(e=>e.lat!=null);
+  if(evShown){
+    blocks.push(`<div class="cl-block"><div class="cl-title">🎪 イベント規模</div>
+      <div class="cl-bar" style="background:linear-gradient(90deg,#f6c1c1,#ea8f8f,#dd5a5a,#c62828,#8b0000)"></div>
+      <div class="cl-ends"><span>小</span><span>大・タク向き</span></div></div>`);
+  }
+  el.innerHTML=blocks.join('');
+  el.style.display = blocks.length? '' : 'none';
+}
 function evScaleColor(ev){ if(ev.taxiHot) return EV_TAXI_COL; const c=+ev.cap||0; for(const b of EV_SCALE){ if(c<b.max) return b.col; } return '#e23b3b'; }
 function evScaleLegendHTML(){
   return '<b class="small">イベント規模（人数）</b><div style="display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px">'+
@@ -1636,7 +1669,7 @@ function renderEvents(){
   renderEvList();
   initMap(); if(!map) return;
   if(evLayer){ map.removeLayer(evLayer); evLayer=null; }
-  if(!document.getElementById('evOn').checked) return;
+  if(!document.getElementById('evOn').checked){ const el=document.getElementById('evLegend'); if(el) el.innerHTML=''; updateColorLegend(); return; }
   evLayer=L.layerGroup().addTo(map);
   let any=false;
   shownEvents().forEach(ev=>{
@@ -1659,6 +1692,7 @@ function renderEvents(){
       .addTo(evLayer);
   });
   const el=document.getElementById('evLegend'); if(el) el.innerHTML = any? evScaleLegendHTML() : '';
+  updateColorLegend();
 }
 function updateEvLabel(){
   const lab=document.getElementById('evNowLab'); if(!lab) return;
