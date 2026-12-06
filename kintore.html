@@ -801,7 +801,7 @@ body.catopen #catSec{padding-bottom:80px}body.catopen #editBtn{position:fixed;ri
         <button class="ghost" id="pCancel">やめる</button>
       </div>
     </div>
-    <div class="viewrow"><div class="viewsw" role="group" aria-label="表示の切り替え"><button id="vList">リスト</button><button id="vCal">カレンダー</button><button id="vScroll">表示</button></div><button class="ghost" id="freqCondBtn">条件</button></div>
+    <div class="viewrow"><div class="viewsw" role="group" aria-label="表示の切り替え"><button id="vList">リスト</button><button id="vCal">カレンダー</button></div><button class="ghost" id="freqCondBtn">条件</button></div>
     <div id="freqCondPanel"></div>
     <div class="days" id="days"></div>
   </section>
@@ -949,7 +949,7 @@ function setDayStore(k,id){if(id)dayStore[k]=id;else delete dayStore[k];touch()}
 const storeChip=k=>{const s=storeOf(k);return s?el("span",{class:"stchip"},s.name):null};
 function addStore(name){const s={id:uid(),name:name||""};stores.push(s);touch();return s}
 function delStore(id){stores=stores.filter(s=>s.id!==id);Object.keys(dayStore).forEach(k=>{if(dayStore[k]===id)delete dayStore[k]});touch()}
-let viewMode=(()=>{try{const v=localStorage.getItem("kintore-view");if(v==="list"||v==="cal"||v==="scroll")return v}catch(e){}return "cal"})();
+let viewMode=(()=>{try{const v=localStorage.getItem("kintore-view");if(v==="list"||v==="cal")return v}catch(e){}return "cal"})();
 let rowOpen=new Set(),scrollJump=true;
 let statsZero=false,editRuleId=null,openDays=new Set(),editing=false,openArch=null,perMode=null;
 let freqConds=[],freqCondId=null,freqCondOpen=false,freqCondEdit=null,freqCondName="",freqCondSel=new Set(),freqView="strip",freqCalM=null;
@@ -1083,7 +1083,7 @@ function renderInner(){
   const p=cur();
   // メニューの日付一覧・カレンダー・表示は、計画（期間）に関係なく常に全ての日を対象にする
   const days=$("days");const prevScroll=viewMode==="scroll"&&$("scrollBox")?$("scrollBox").scrollTop:0;days.replaceChildren();cpShown=false;
-  $("vList").classList.toggle("on",viewMode==="list");$("vCal").classList.toggle("on",viewMode==="cal");$("vScroll").classList.toggle("on",viewMode==="scroll");
+  $("vList").classList.toggle("on",viewMode==="list");$("vCal").classList.toggle("on",viewMode==="cal");
   days.classList.toggle("list",viewMode==="list"||viewMode==="scroll");
   const condSet=condFilter(freqConds.find(c=>c.id===freqCondId));
   $("freqCondBtn").classList.toggle("active",!!condSet);
@@ -2403,15 +2403,14 @@ function saveTplPanel(){
   if(!saveTplMode){
     pan.append(
       el("div",{class:"tplist"},
-        el("button",{class:"topt",onclick:()=>{saveTplMode="all";saveTplName=mdk(k)+"のメニュー";render()}},"全て",el("span",{class:"note"},"セット・重量・回数・レストも保存")),
-        el("button",{class:"topt",onclick:()=>{saveTplMode="items";saveTplName=mdk(k)+"のメニュー";render()}},"種目のみ",el("span",{class:"note"},"種目だけ保存"))),
+        el("button",{class:"topt",onclick:()=>{saveTplMode="all";saveTplName=mdk(k)+"のメニュー";render()}},"全て"),
+        el("button",{class:"topt",onclick:()=>{saveTplMode="items";saveTplName=mdk(k)+"のメニュー";render()}},"種目のみ")),
       el("div",{class:"tpfoot"},el("button",{class:"ghost",onclick:()=>{saveTplOpen=false;render()}},"キャンセル")));
     return pan;
   }
   const inp=el("input",{type:"text",class:"fcname",id:"svTplNameInp",value:saveTplName,"aria-label":"テンプレート名"});
   inp.addEventListener("input",()=>saveTplName=inp.value);
   pan.append(
-    el("div",{class:"note"},saveTplMode==="all"?"全て：セット数・重量・回数・レストもそのまま保存します":"種目のみ：種目名と数だけ保存します"),
     inp,
     el("div",{class:"tpfoot"},
       el("button",{class:"ghost",onclick:()=>{saveTplMode=null;render()}},"戻る"),
@@ -2675,7 +2674,7 @@ $("tplFromDayBtn").onclick=()=>{const ids=dayItems(sel);if(!ids.length)return;co
 
 const setView=v=>{viewMode=v;try{localStorage.setItem("kintore-view",v)}catch(e){}render()};
 (()=>{const ab=document.querySelector(".appbar"),ds=$("dayStick");const set=()=>{document.documentElement.style.setProperty("--abh",(ab?ab.offsetHeight:64)+"px");document.documentElement.style.setProperty("--dsh",(ds?ds.offsetHeight:0)+"px")};set();if(window.ResizeObserver){if(ab)new ResizeObserver(set).observe(ab);if(ds)new ResizeObserver(set).observe(ds)}let lc=isCompact();window.addEventListener("resize",()=>{set();if(isCompact()!==lc){lc=isCompact();render()}})})();
-$("vList").onclick=()=>setView("list");$("vCal").onclick=()=>{calMonth=sel.slice(0,7);setView("cal")};$("vScroll").onclick=()=>{scrollJump=true;setView("scroll")};
+$("vList").onclick=()=>setView("list");$("vCal").onclick=()=>{calMonth=sel.slice(0,7);setView("cal")};
 
 $("editBtn").onclick=()=>{editing=!editing;render()};
 const addCat=()=>{const v=$("newCat").value.trim();if(!v)return;cats.push({id:uid(),kind:"f",name:v,color:COLORS[cats.filter(c=>!c.deleted).length%COLORS.length],items:[]});$("newCat").value="";saveCfg();render()};
