@@ -252,7 +252,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .daystick .dsum b{font-size:16px}
 .daystick .dsum i,.popsum i{font-style:normal;font-size:10px;color:var(--muted);margin-left:2px;font-weight:600}
 .dayhead .sharebtn{margin-left:auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:0}
-.popshare{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:0;flex:none}.dayhead .editbtn{margin-left:auto;align-self:center}.dayhead .editbtn+.sharebtn{margin-left:6px}
+.popshare{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:0;flex:none}.dayhead .editbtn{margin-left:auto;align-self:center}.dayhead .editbtn+.dhacts{margin-left:6px}
+.dhacts{display:flex;align-items:center;gap:6px;margin-left:auto}.dayhead .savebtn{align-self:center}.dayhead>.tpanel{flex-basis:100%;width:100%;margin-top:4px}
 .dayhead .yr{font-size:12px;color:var(--muted);font-weight:700;align-self:center}
 .dayhead .dw.sun{color:var(--bad)}.dayhead .dw.sat{color:#3c74c8}
 .dayhead .dht{font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:6px;padding:0 5px;align-self:center}
@@ -412,6 +413,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .wmemo::placeholder{color:var(--muted);opacity:.6;font-size:13px}
 .wsubline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-left:1.7em;margin:3px 0}
 .wsubline .w1rm.wsub1rm{flex-direction:row;align-items:baseline;gap:3px;margin:0}
+.wrow .w1rm.wsub1rm{flex-direction:row;align-items:baseline;gap:3px}
+.wsubline .wmline{padding-left:0;flex:1;min-width:0}
+.wsel{font:inherit;font-size:15px;font-family:var(--f-num);font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:4px 4px;text-align:center}
 .wrest{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--fg)}
 .wrestl{font-size:12px;color:var(--muted);font-weight:700}
 .wbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -928,6 +932,7 @@ const defaultTags=()=>[{id:"t_work",name:"仕事",color:"#5b6773"},{id:"t_ake",n
 let tags=defaultTags(),dayTags={},tagEditing=false,stores=[],dayStore={};
 // logs: 日付 → 種目id → [{w:重量,r:回数,m:メモ}] / templates: [{id,name,items:[{id:種目id,sets:セット数}]}]
 let logs={},templates=[],tplEditing=null,tplConfirm=null,tplMng=false,tplOpen=false,tplSaveDay=false,tplSel=new Set(),exNotes={},dayMemo={},planSrc={},openEx=new Set(),openedEx=new Set(),catMenuId=null,catRmMode=null,recFold={},exMenuId=null,exDelAsk=false,exRmMode=null,foldSel=null,skipLog=false;
+let saveTplOpen=false,saveTplMode=null,saveTplName="";
 let catTplOpen=false,catTplSel=new Set();
 let customUnits=[],delAsk=false,trash=[],prevTab="menu",newOpen=new Set(),allMode=false,calMonth=null,recMarks=new Set(),tab="menu",recMode="all",recYear=null,recMonth=null,recView="list",recCalM=null,recList=[],recFrom="",recTo="",recDay="",recAsc=false,recAllBack=45,recAllFwd=14,anMetric="max",anType="bar",anEx=null,recMkOpen=null,memoOpen=false,catOpen=false,renOpen=false,pOpen=false,renId=null,pMenuId=null,pDelId=null,catPage=false,catY=0,recExs=new Set(),recExOpen=false,recExTop=0,recDelAsk=null,popStore=false,recStore=null,prevAll=false,popTag=false,popEditMode=null;
 let collapsed=(()=>{try{return new Set(JSON.parse(localStorage.getItem("kintore-collapsed")||"[]"))}catch(e){return new Set()}})();
@@ -1084,7 +1089,7 @@ function renderInner(){
   $("freqCondBtn").classList.toggle("active",!!condSet);
   if(viewMode==="scroll"){listScroll(days,condSet,prevScroll)}
   else if(viewMode==="list"){listWeek(days,condSet)}
-  else{renderMonth(days,condSet);if(isCompact())calPreview(days)}
+  else{renderMonth(days,condSet)}
   renderPerEdit();
 
   // selected day
@@ -1092,9 +1097,13 @@ function renderInner(){
   const dpick=el("input",{type:"date",class:"dpick","aria-label":"日付を選ぶ",value:sel});
   dpick.addEventListener("change",()=>{if(dpick.value&&/^\d{4}-\d{2}-\d{2}$/.test(dpick.value)){sel=dpick.value;const q=periodFor(sel);if(q)curId=q.id;calMonth=sel.slice(0,7);userNavigated=true;render();window.scrollTo({top:0})}});
   const dhdate=el("span",{class:"dhdate",title:"タップで日付を変更"},el("span",{class:"yr"},sd.getFullYear()+"年"),el("span",{class:"big"},md(sd)),el("span",{class:"dw"+(sd.getDay()===0?" sun":"")+(sd.getDay()===6?" sat":"")},"("+DOW[sd.getDay()]+")"),el("span",{class:"dhcaret","aria-hidden":"true"},"▾"),dpick);
+  {const shareBtn=el("button",{class:"sharebtn","aria-label":"この日のトレーニングを共有",title:"共有",onclick:()=>shareDay(sel)},SHARE_SVG());
+  const saveBtn=el("button",{class:"mini savebtn",onclick:()=>{saveTplOpen=!saveTplOpen;saveTplMode=null;render()}},"保存");
+  const acts=el("div",{class:"dhacts"},...(tab==="menu"?[shareBtn,saveBtn]:[saveBtn,shareBtn]));
   $("dayhead").replaceChildren(dhdate,...dayTagList(sel).map(t=>el("span",{class:"dht",style:"color:"+t.color},t.name)),
     ...(tab==="menu"?[el("button",{class:"mini editbtn",onclick:()=>{tab="log";catOpen=false;render();window.scrollTo({top:0})}},"編集")]:[]),
-    el("button",{class:"sharebtn","aria-label":"この日のトレーニングを共有",title:"共有",onclick:()=>shareDay(sel)},SHARE_SVG()));
+    acts,
+    ...(saveTplOpen?[saveTplPanel()]:[]));}
   renderDayTags(p);
   renderTplBar(p);
   renderDsum(p,ids);$("dayStick").hidden=false;
@@ -1383,6 +1392,7 @@ function renderDayTags(p){
 }
 // パネルの外を押したら閉じる
 document.addEventListener("click",e=>{if(!tplOpen||tplMng||tplEditing)return;const b=$("tplBar");if(b&&!e.composedPath().includes(b)){tplOpen=false;tplMng=false;tplEditing=null;tplSel.clear();render()}});
+document.addEventListener("click",e=>{if(!saveTplOpen)return;const h=$("dayhead");if(h&&!e.composedPath().includes(h)){saveTplOpen=false;saveTplMode=null;render()}});
 document.addEventListener("click",e=>{if(!tagPick)return;if(e.target.closest&&(e.target.closest("#dayTags")||e.target.closest("#tagEdit")||e.target.closest(".toast")))return;tagPick=null;tagEditing=false;render()});
 function toggleTag(id){if(!cur())return;const a=(dayTags[sel]||[]).slice(),i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);if(a.length)dayTags[sel]=a;else delete dayTags[sel];touch();render()}
 
@@ -1564,7 +1574,7 @@ const DEF_FIELDS=[{id:"w",type:"num",unit:"kg"},{id:"r",type:"num",unit:"回"}];
 const BASE_UNITS=["kg","lb","回","km","m","kcal"];
 const allUnits=()=>BASE_UNITS.filter(u=>!customUnits.includes("!"+u)).concat(customUnits.filter(u=>!BASE_UNITS.includes(u)&&u[0]!=="!"));
 let unitEdit=false;
-function getFields(id){const r=itemById(id);return (r&&r.item.fields&&r.item.fields.length)?r.item.fields:DEF_FIELDS}
+function getFields(id){const r=itemById(id);const f=(r&&r.item.fields&&r.item.fields.length)?r.item.fields:DEF_FIELDS;return f.slice(0,2)}
 function ownFields(id){const r=itemById(id);if(!r)return null;if(!r.item.fields||!r.item.fields.length)r.item.fields=clone(DEF_FIELDS);return r.item.fields}
 const rmField=f=>f.find(x=>x.id==="w"&&x.type==="num"&&(x.unit==="kg"||x.unit==="lb"));
 const hasRM=f=>!!(rmField(f)&&f.find(x=>x.id==="r"&&x.unit==="回"));
@@ -1675,14 +1685,14 @@ function renderEditor(id){
       }
       row.append(g);
     });
-    if(i===0)row.append(el("button",{class:"ubtn addf","aria-label":"記録する欄を増やす",onclick:()=>{const n={id:"n_"+uid(),type:"num",unit:""};ownFields(id).push(n);unitPick={id,fid:n.id};saveCfg();render()}},"＋"));
     const rmBox=el("div",{class:"w1rm wsub1rm"});if(rm)fill1rm(rmBox,s,id,k);
+    if(rm)row.append(rmBox);
     inputs.forEach((inp,ii)=>inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const nx=inputs[ii+1];if(nx){nx.focus();nx.select()}else{const n=document.querySelector("#wlog .dcard[data-id='"+id+"'] .wset:nth-child("+(i+2)+") .winp");if(n)n.focus();else if(inputs.every(x=>x.value.trim())){addSet(id);const m=document.querySelector("#wlog .dcard[data-id='"+id+"'] .wset:nth-child("+(i+2)+") .winp");if(m){m.focus();m.select()}}else inp.blur()}}}));
     const del=el("button",{class:"mini del sdel","aria-label":(i+1)+"セット目を消す",onclick:()=>delSet(id,i)},"✕");
     const memo=el("input",{type:"text",class:"wmemo",id:"lm-"+id+"-"+i,value:s.m||"","aria-label":(i+1)+"セット目のメモ"});
     memo.addEventListener("input",()=>{s.m=memo.value;touch();refreshSoon()});
-    const sub=el("div",{class:"wsubline"},rm?rmBox:null,restWidget(id,i,s,k));
-    list.append(el("div",{class:"wset","data-id":String(i)},el("span",{class:"sgrip","aria-label":"長押しで並び替え"},"⠿"),del,row,sub,el("label",{class:"wmline",for:"lm-"+id+"-"+i},el("span",{class:"ml"},"メモ："),linkWrap(memo))));
+    const sub=el("div",{class:"wsubline"},restWidget(id,i,s,k),el("label",{class:"wmline",for:"lm-"+id+"-"+i},el("span",{class:"ml"},"メモ："),linkWrap(memo)));
+    list.append(el("div",{class:"wset","data-id":String(i)},el("span",{class:"sgrip","aria-label":"長押しで並び替え"},"⠿"),del,row,sub));
   });
   ed.append(list);
   sortable(list,".wset",ord=>{const a=ensureSets(sel,id),b=ord.map(x=>a[+x]).filter(Boolean);if(b.length!==a.length)return;a.splice(0,a.length,...b);touch();keepY(render)},{handle:".sgrip"});
@@ -1723,14 +1733,14 @@ function restWidget(id,i,s,k){
   const sec=run?swNow():(+s.rest||0),has=run||String(s.rest==null?"":s.rest).trim()!=="";
   const ek="lt-"+id+"-"+i+"-"+fid,g=el("span",{class:"wrest"},el("span",{class:"wrestl"},"レスト"));
   if(tEditF===ek&&!run){
-    const mi=el("input",{type:"text",inputmode:"numeric",class:"winp wt",id:ek+"-m",value:has?String(Math.floor(sec/60)):"","aria-label":(i+1)+"セット目のレスト分"});
-    const se=el("input",{type:"text",inputmode:"numeric",class:"winp wt",id:ek+"-s",value:has?String(Math.round(sec)%60):"","aria-label":(i+1)+"セット目のレスト秒"});
-    const done=()=>{if(tEditF!==ek)return;const m=parseInt(mi.value)||0,x=parseInt(se.value)||0;s.rest=(mi.value.trim()===""&&se.value.trim()==="")?"":String(m*60+x);tEditF=null;touch();render()};
-    mi.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();se.focus();se.select()}});
-    se.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();done()}});
+    const curM=has?Math.floor(sec/60):0,curS=has?Math.round(sec)%60:0;
+    const mi=el("select",{class:"wsel",id:ek+"-m","aria-label":(i+1)+"セット目のレスト（分）"},...Array.from({length:16},(_,m)=>el("option",{value:String(m)},String(m))));
+    mi.value=String(curM);
+    const se=el("select",{class:"wsel",id:ek+"-s","aria-label":(i+1)+"セット目のレスト（秒）"},...Array.from({length:60},(_,x)=>el("option",{value:String(x)},String(x))));
+    se.value=String(curS);
+    const done=()=>{if(tEditF!==ek)return;const m=parseInt(mi.value)||0,x=parseInt(se.value)||0;s.rest=(m||x)?String(m*60+x):"";tEditF=null;touch();render()};
     g.addEventListener("focusout",()=>setTimeout(()=>{if(!g.contains(document.activeElement))done()},0));
     g.append(mi,el("span",{class:"wu"},"分"),se,el("span",{class:"wu"},"秒"),el("button",{class:"mini primary",onclick:done},"OK"));
-    setTimeout(()=>{const x=$(ek+"-m");if(x&&document.activeElement!==x&&!g.contains(document.activeElement)){x.focus();x.select()}},0);
   }else{
     g.append(el("button",{class:"swread"+(run?" on":""),id:ek+"-r","aria-label":"レストを手で直す",onclick:()=>{if(run)swStop();tEditF=ek;render()}},has?fmtTime(sec):"—"),
       el("button",{class:"swbtn"+(run?" on":""),"aria-label":run?"計測を止めて記録":(has?"続きから計測":"レスト計測スタート"),onclick:()=>run?swStop():swStart(k,id,i,fid,+s.rest||0)},run?"■":"▶"));
@@ -2361,9 +2371,11 @@ function renderCatTpl(){
   pan.append(list,el("div",{class:"tpfoot"},el("button",{class:"primary",style:"margin-left:auto"+(catTplSel.size?"":";opacity:.45"),onclick:()=>{const ts=tps.filter(t=>catTplSel.has(t.id));if(!ts.length)return;catTplOpen=false;catTplSel.clear();catOpen=false;applyTpls(ts);window.scrollTo({top:0})}},catTplSel.size?catTplSel.size+"件を追加":"追加")));
   bar.append(pan);
 }
+// x.vals があれば（「全て」保存したテンプレート）その回の実データを、なければ空欄を1セット分返す
+function tplSetVal(x,i){const v=x.vals&&x.vals[i];return v?{w:v.w||"",r:v.r||"",m:v.m||"",...(v.rest!=null&&String(v.rest).trim()!==""?{rest:v.rest}:{})}:{w:"",r:"",m:""}}
 function applyTpls(ts){
   const k=sel,snap=clone({p:plan[k]||null,l:logs[k]||null});let ids=dayItems(k).slice();
-  ts.forEach(t=>tplLive(t).forEach(x=>{if(!ids.includes(x.id)){ids.push(x.id);setSrc(k,x.id,defSrc(k))}const a=ensureSets(k,x.id);while(a.length<(x.sets||0))a.push({w:"",r:"",m:""})}));
+  ts.forEach(t=>tplLive(t).forEach(x=>{if(!ids.includes(x.id)){ids.push(x.id);setSrc(k,x.id,defSrc(k))}const a=ensureSets(k,x.id);while(a.length<(x.sets||0))a.push(tplSetVal(x,a.length))}));
   cleanLog(k);if(ids.length)plan[k]=ids;else delete plan[k];touch();render();
   toastUndo(ts.map(t=>"「"+t.name+"」").join("")+"を"+mdk(k)+"に入れました",()=>{if(snap.p)plan[k]=snap.p;else delete plan[k];if(snap.l)logs[k]=snap.l;else delete logs[k];touch();render()});
 }
@@ -2371,9 +2383,41 @@ function applyTpl(t,mode){
   const k=sel,snap=clone({p:plan[k]||null,l:logs[k]||null});
   let ids=mode==="replace"?[]:dayItems(k).slice();
   if(mode==="replace"){const keep={};tplLive(t).forEach(x=>{if(logs[k]&&logs[k][x.id])keep[x.id]=logs[k][x.id]});if(Object.keys(keep).length)logs[k]=keep;else delete logs[k]}
-  tplLive(t).forEach(x=>{if(!ids.includes(x.id))ids.push(x.id);const a=ensureSets(k,x.id);while(a.length<(x.sets||0))a.push({w:"",r:"",m:""})});
+  tplLive(t).forEach(x=>{if(!ids.includes(x.id))ids.push(x.id);const a=ensureSets(k,x.id);while(a.length<(x.sets||0))a.push(tplSetVal(x,a.length))});
   cleanLog(k);if(ids.length)plan[k]=ids;else delete plan[k];tplConfirm=null;touch();render();
   toastUndo("「"+t.name+"」を"+mdk(k)+"に入れました",()=>{if(snap.p)plan[k]=snap.p;else delete plan[k];if(snap.l)logs[k]=snap.l;else delete logs[k];touch();render()});
+}
+// この日のメニューをテンプレートとして保存（「全て」＝セット数・重量・回数・レストも含める／「種目のみ」＝種目と数だけ）
+function saveTplFromDay(k,mode,name){
+  const ids=dayItems(k);if(!ids.length)return;
+  const nm=String(name||"").trim()||(mdk(k)+"のメニュー");
+  const items=ids.map(id=>{const a=setsOf(k,id),sets=a.length||3;
+    return mode==="all"?{id,sets,vals:a.map(s=>({w:s.w||"",r:s.r||"",m:s.m||"",rest:s.rest||""}))}:{id,sets}});
+  templates.push({id:"tp_"+uid(),name:nm,items});
+  saveTplOpen=false;saveTplMode=null;saveTplName="";
+  touch();render();toast("テンプレート「"+nm+"」を保存しました");
+}
+function saveTplPanel(){
+  const k=sel;
+  const pan=el("div",{class:"tpanel"});
+  if(!saveTplMode){
+    pan.append(
+      el("div",{class:"tplist"},
+        el("button",{class:"topt",onclick:()=>{saveTplMode="all";saveTplName=mdk(k)+"のメニュー";render()}},"全て",el("span",{class:"note"},"セット・重量・回数・レストも保存")),
+        el("button",{class:"topt",onclick:()=>{saveTplMode="items";saveTplName=mdk(k)+"のメニュー";render()}},"種目のみ",el("span",{class:"note"},"種目だけ保存"))),
+      el("div",{class:"tpfoot"},el("button",{class:"ghost",onclick:()=>{saveTplOpen=false;render()}},"キャンセル")));
+    return pan;
+  }
+  const inp=el("input",{type:"text",class:"fcname",id:"svTplNameInp",value:saveTplName,"aria-label":"テンプレート名"});
+  inp.addEventListener("input",()=>saveTplName=inp.value);
+  pan.append(
+    el("div",{class:"note"},saveTplMode==="all"?"全て：セット数・重量・回数・レストもそのまま保存します":"種目のみ：種目名と数だけ保存します"),
+    inp,
+    el("div",{class:"tpfoot"},
+      el("button",{class:"ghost",onclick:()=>{saveTplMode=null;render()}},"戻る"),
+      el("button",{class:"ghost",onclick:()=>{saveTplOpen=false;saveTplMode=null;render()}},"キャンセル"),
+      el("button",{class:"primary",style:"margin-left:auto",onclick:()=>saveTplFromDay(k,saveTplMode,inp.value)},"保存")));
+  return pan;
 }
 let _tplSec=null;const tplSecEl=()=>_tplSec||(_tplSec=document.querySelector("#tabTpl section"));
 function tplNameOk(){const t=templates.find(x=>x.id===tplEditing);if(!t||String(t.name||"").trim())return true;toast("名前を入力してください");const n=$("tn-"+t.id)||(_tplSec&&_tplSec.querySelector("#tn-"+t.id));if(n){n.focus();n.scrollIntoView({block:"center",behavior:"smooth"})}return false}
