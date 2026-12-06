@@ -704,6 +704,8 @@ body.catpage #catSec{margin-top:0!important;border-top:0;border-radius:0 0 14px 
 body.catpage .catback{display:flex}
 .catback .cbt{font-weight:700;font-size:16px}
 body.catopen #catSec{padding-bottom:80px}body.catopen #editBtn{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:790;height:56px;min-width:96px;padding:0 22px;border-radius:28px;font-size:17px;font-weight:700;background:var(--panel);color:var(--fg);border:2px solid var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.35)}body.catopen #editBtn.on{background:var(--accent);color:#fff}
+body.catopen #catPickBtn{position:fixed;right:124px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:790;height:56px;min-width:96px;max-width:46vw;white-space:nowrap;padding:0 18px;border-radius:28px;font-size:16px;font-weight:700;background:var(--panel);color:var(--fg);border:2px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.35)}body.catopen #catPickBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.trow .pbx{width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
 .fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:790;width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:25px;font-weight:400;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.4);padding:0}
 .fab[hidden]{display:none}
 .pselrow{display:flex;align-items:center;justify-content:center;gap:2px;min-width:0}
@@ -828,6 +830,7 @@ body.catopen #catSec{padding-bottom:80px}body.catopen #editBtn{position:fixed;ri
     <div class="palhead">
       <div class="label">種目リスト</div>
       <button class="edittoggle" id="editBtn">編集</button>
+      <button class="edittoggle" id="catPickBtn">追加</button>
     </div>
     <div class="cats" id="cats"></div>
     <div class="addrow" id="addCatRow" hidden>
@@ -933,6 +936,7 @@ let tags=defaultTags(),dayTags={},tagEditing=false,stores=[],dayStore={};
 // logs: 日付 → 種目id → [{w:重量,r:回数,m:メモ}] / templates: [{id,name,items:[{id:種目id,sets:セット数}]}]
 let logs={},templates=[],tplEditing=null,tplConfirm=null,tplMng=false,tplOpen=false,tplSaveDay=false,tplSel=new Set(),exNotes={},dayMemo={},planSrc={},openEx=new Set(),openedEx=new Set(),catMenuId=null,catRmMode=null,recFold={},exMenuId=null,exDelAsk=false,exRmMode=null,foldSel=null,skipLog=false;
 let saveTplOpen=false,saveTplMode=null,saveTplName="";
+let catPickMode=false,catPickSel=new Set();
 let catTplOpen=false,catTplSel=new Set();
 let customUnits=[],delAsk=false,trash=[],prevTab="menu",newOpen=new Set(),allMode=false,calMonth=null,recMarks=new Set(),tab="menu",recMode="all",recYear=null,recMonth=null,recView="list",recCalM=null,recList=[],recFrom="",recTo="",recDay="",recAsc=false,recAllBack=45,recAllFwd=14,anMetric="max",anType="bar",anEx=null,recMkOpen=null,memoOpen=false,catOpen=false,renOpen=false,pOpen=false,renId=null,pMenuId=null,pDelId=null,catPage=false,catY=0,recExs=new Set(),recExOpen=false,recExTop=0,recDelAsk=null,popStore=false,recStore=null,prevAll=false,popTag=false,popEditMode=null;
 let collapsed=(()=>{try{return new Set(JSON.parse(localStorage.getItem("kintore-collapsed")||"[]"))}catch(e){return new Set()}})();
@@ -1101,9 +1105,8 @@ function renderInner(){
   const saveBtn=el("button",{class:"mini savebtn",onclick:()=>{saveTplOpen=!saveTplOpen;saveTplMode=null;render()}},"保存");
   const acts=el("div",{class:"dhacts"},...(tab==="menu"?[shareBtn,saveBtn]:[saveBtn,shareBtn]));
   $("dayhead").replaceChildren(dhdate,...dayTagList(sel).map(t=>el("span",{class:"dht",style:"color:"+t.color},t.name)),
-    ...(tab==="menu"?[el("button",{class:"mini editbtn",onclick:()=>{tab="log";catOpen=false;render();window.scrollTo({top:0})}},"編集")]:[]),
     acts,
-    ...(saveTplOpen?[saveTplPanel()]:[]));}
+    ...(saveTplOpen?[saveTplPanel(sel)]:[]));}
   renderDayTags(p);
   renderTplBar(p);
   renderDsum(p,ids);$("dayStick").hidden=false;
@@ -1969,9 +1972,12 @@ function tagGroupPanel(k,g){const pan=el("div",{class:"tpanel"}),list=el("div",{
     pan.append(list,el("div",{class:"tpfoot"},el("button",{class:"mini",style:"margin-left:auto",onclick:()=>{if(!its.length)tags.push({id:(g==="mark"?"m_":"t_")+uid(),name:"",color:TAG_COLORS[0],group:g});popEditMode=g;openDayPop(k,true)}},its.length?"編集／追加":addLbl)));
   }
   return pan}
-function openDayPop(k,keep){closeDayPop();if(!keep){popPlan=false;popStore=false;popTag=false;popEditMode=null}const d=parse(k),w=d.getDay(),body=el("div",{class:"dview"});dayViewInto(body,k);
+function openDayPop(k,keep){closeDayPop();if(!keep){popPlan=false;popStore=false;popTag=false;popEditMode=null;saveTplOpen=false;saveTplMode=null}const d=parse(k),w=d.getDay(),body=el("div",{class:"dview"});dayViewInto(body,k);
   if(dayItems(k).length){const sm=el("div",{class:"dsum popsum"},...dsumCells(k,dayItems(k)));const t=body.querySelector(".dvtags");if(t)t.after(sm);else body.prepend(sm)}
-  {const sb=el("button",{class:"sharebtn popshare","aria-label":"この日のトレーニングを共有",title:"共有",onclick:()=>shareDay(k)},SHARE_SVG());const t=body.querySelector(".dvtags");if(t)t.append(sb);else body.prepend(el("div",{class:"dvtags"},sb))}
+  {const sb=el("button",{class:"sharebtn popshare","aria-label":"この日のトレーニングを共有",title:"共有",onclick:()=>shareDay(k)},SHARE_SVG());
+  const svb=el("button",{class:"mini savebtn popsave",onclick:()=>{saveTplOpen=!saveTplOpen;saveTplMode=null;openDayPop(k,true)}},"保存");
+  const t=body.querySelector(".dvtags");if(t)t.append(sb,svb);else body.prepend(el("div",{class:"dvtags"},sb,svb));
+  if(saveTplOpen)body.append(saveTplPanel(k,()=>openDayPop(k,true)))}
   {const pn=dayPlanName(k);if(pn)body.prepend(el("div",{class:"dvplan"},pn))}
   const ids=dayItems(k);
   const card=el("div",{class:"popcard",role:"dialog","aria-label":"この日の内容"},
@@ -1982,7 +1988,7 @@ function openDayPop(k,keep){closeDayPop();if(!keep){popPlan=false;popStore=false
     body.childNodes.length?body:el("div",{class:"note"},"—"));
   card.addEventListener("click",e=>e.stopPropagation());
   const ov=el("div",{class:"popov",id:"dayPop",onclick:closeDayPop},card);document.body.append(ov)}
-function closeDayPop(){const o=$("dayPop");if(o)o.remove()}
+function closeDayPop(){const o=$("dayPop");if(o){o.remove();saveTplOpen=false;saveTplMode=null}}
 // 日付入力：アプリのカレンダーで選ぶ（今日がわかる）
 function openDatePick(inp){closeDatePick();let v=inp.value||todayK,ym=v.slice(0,7);
   const ov=el("div",{class:"popov dpov",id:"dpPop",onclick:closeDatePick}),card=el("div",{class:"popcard dpcard",onclick:e=>e.stopPropagation()});
@@ -2314,9 +2320,9 @@ $("recFile").addEventListener("change",async e=>{const f=e.target.files&&e.targe
   touch();render();toast(nd+"日分を追加しました"+(miss?"（見つからない種目"+miss+"件）":""))});
 document.querySelectorAll(".tabbar button").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render();window.scrollTo({top:0})}));
 // 右下の＋：種目リストの画面へ（選んでいる日に追加する）
-$("fabAdd").onclick=()=>{if(tab==="menu"){catY=window.scrollY;tab="log";catOpen=false;render();window.scrollTo({top:0});return}catOpen=true;render();window.scrollTo({top:0})};
+$("fabAdd").onclick=()=>{catPickMode=false;catPickSel.clear();if(tab==="menu"){catY=window.scrollY;tab="log";catOpen=false;render();window.scrollTo({top:0});return}catOpen=true;render();window.scrollTo({top:0})};
 $("catBack2").onclick=()=>$("catBack").click();
-$("catBack").onclick=()=>{if(catOpen){catOpen=false;render();window.scrollTo({top:0});return}tab="menu";render();window.scrollTo({top:catY})};
+$("catBack").onclick=()=>{catPickMode=false;catPickSel.clear();if(catOpen){catOpen=false;render();window.scrollTo({top:0});return}tab="menu";render();window.scrollTo({top:catY})};
 
 // ===== テンプレート =====
 const tplColor=t=>{for(const x of t.items){const r=itemById(x.id);if(r&&!r.item.deleted)return r.cat.color}return "var(--muted)"};
@@ -2365,10 +2371,13 @@ function renderCatTpl(){
   row.append(el("button",{class:"tpick"+(catTplOpen?" on":""),"aria-expanded":String(catTplOpen),onclick:()=>{catTplOpen=!catTplOpen;if(!catTplOpen)catTplSel.clear();render()}},"テンプレートから追加",el("span",{class:"tv"},catTplOpen?"▲":"▼")));
   bar.append(row);
   if(!catTplOpen)return;
-  const pan=el("div",{class:"tpanel"}),list=el("div",{class:"tplist"});
+  const pan=el("div",{class:"tpanel"});
+  if(tplMng){const sec=tplSecEl();sec.classList.add("inpanel");pan.append(sec,el("div",{class:"tpfoot"},el("button",{class:"primary",style:"margin-left:auto",onclick:()=>{if(!tplNameOk())return;tplMng=false;tplEditing=null;render()}},"完了")));bar.append(pan);return}
+  const list=el("div",{class:"tplist"});
   if(!tps.length)list.append(el("span",{class:"note",style:"padding:6px"},"テンプレートがまだありません"));
   tps.forEach(t=>{const on=catTplSel.has(t.id);list.append(el("button",{class:"topt"+(on?" on":""),style:"--tc:"+tplColor(t),"aria-pressed":String(on),onclick:()=>{if(on)catTplSel.delete(t.id);else catTplSel.add(t.id);render()}},el("span",{class:"tbx"},on?"✓":""),t.name))});
-  pan.append(list,el("div",{class:"tpfoot"},el("button",{class:"primary",style:"margin-left:auto"+(catTplSel.size?"":";opacity:.45"),onclick:()=>{const ts=tps.filter(t=>catTplSel.has(t.id));if(!ts.length)return;catTplOpen=false;catTplSel.clear();catOpen=false;applyTpls(ts);window.scrollTo({top:0})}},catTplSel.size?catTplSel.size+"件を追加":"追加")));
+  pan.append(list,el("div",{class:"tpfoot"},el("button",{class:"mini",onclick:()=>{tplMng=true;catTplSel.clear();render()}},"編集 ›"),
+    el("button",{class:"primary",style:"margin-left:auto"+(catTplSel.size?"":";opacity:.45"),onclick:()=>{const ts=tps.filter(t=>catTplSel.has(t.id));if(!ts.length)return;catTplOpen=false;catTplSel.clear();catOpen=false;applyTpls(ts);window.scrollTo({top:0})}},catTplSel.size?catTplSel.size+"件を追加":"追加")));
   bar.append(pan);
 }
 // x.vals があれば（「全て」保存したテンプレート）その回の実データを、なければ空欄を1セット分返す
@@ -2388,24 +2397,25 @@ function applyTpl(t,mode){
   toastUndo("「"+t.name+"」を"+mdk(k)+"に入れました",()=>{if(snap.p)plan[k]=snap.p;else delete plan[k];if(snap.l)logs[k]=snap.l;else delete logs[k];touch();render()});
 }
 // この日のメニューをテンプレートとして保存（「全て」＝セット数・重量・回数・レストも含める／「種目のみ」＝種目と数だけ）
-function saveTplFromDay(k,mode,name){
+function saveTplFromDay(k,mode,name,refresh){
+  refresh=refresh||render;
   const ids=dayItems(k);if(!ids.length)return;
   const nm=String(name||"").trim()||(mdk(k)+"のメニュー");
   const items=ids.map(id=>{const a=setsOf(k,id),sets=a.length||3;
     return mode==="all"?{id,sets,vals:a.map(s=>({w:s.w||"",r:s.r||"",m:s.m||"",rest:s.rest||""}))}:{id,sets}});
   templates.push({id:"tp_"+uid(),name:nm,items});
   saveTplOpen=false;saveTplMode=null;saveTplName="";
-  touch();render();toast("テンプレート「"+nm+"」を保存しました");
+  touch();refresh();toast("テンプレート「"+nm+"」を保存しました");
 }
-function saveTplPanel(){
-  const k=sel;
+function saveTplPanel(k,refresh){
+  refresh=refresh||render;
   const pan=el("div",{class:"tpanel"});
   if(!saveTplMode){
     pan.append(
-      el("div",{class:"tplist"},
-        el("button",{class:"topt",onclick:()=>{saveTplMode="all";saveTplName=mdk(k)+"のメニュー";render()}},"全て"),
-        el("button",{class:"topt",onclick:()=>{saveTplMode="items";saveTplName=mdk(k)+"のメニュー";render()}},"種目のみ")),
-      el("div",{class:"tpfoot"},el("button",{class:"ghost",onclick:()=>{saveTplOpen=false;render()}},"キャンセル")));
+      el("div",{class:"tplist",style:"flex-wrap:nowrap"},
+        el("button",{class:"topt",onclick:()=>{saveTplMode="all";saveTplName=mdk(k)+"のメニュー";refresh()}},"全て"),
+        el("button",{class:"topt",onclick:()=>{saveTplMode="items";saveTplName=mdk(k)+"のメニュー";refresh()}},"種目のみ"),
+        el("button",{class:"topt",onclick:()=>{saveTplOpen=false;refresh()}},"キャンセル")));
     return pan;
   }
   const inp=el("input",{type:"text",class:"fcname",id:"svTplNameInp",value:saveTplName,"aria-label":"テンプレート名"});
@@ -2413,9 +2423,9 @@ function saveTplPanel(){
   pan.append(
     inp,
     el("div",{class:"tpfoot"},
-      el("button",{class:"ghost",onclick:()=>{saveTplMode=null;render()}},"戻る"),
-      el("button",{class:"ghost",onclick:()=>{saveTplOpen=false;saveTplMode=null;render()}},"キャンセル"),
-      el("button",{class:"primary",style:"margin-left:auto",onclick:()=>saveTplFromDay(k,saveTplMode,inp.value)},"保存")));
+      el("button",{class:"ghost",onclick:()=>{saveTplMode=null;refresh()}},"戻る"),
+      el("button",{class:"ghost",onclick:()=>{saveTplOpen=false;saveTplMode=null;refresh()}},"キャンセル"),
+      el("button",{class:"primary",style:"margin-left:auto",onclick:()=>saveTplFromDay(k,saveTplMode,inp.value,refresh)},"保存")));
   return pan;
 }
 let _tplSec=null;const tplSecEl=()=>_tplSec||(_tplSec=document.querySelector("#tabTpl section"));
@@ -2452,6 +2462,7 @@ function renderTemplates(){
     }
     box.append(card);
   });
+  sortable(box,".tpl",ids=>{const by={};templates.forEach(t=>by[t.id]=t);templates=ids.map(i=>by[i]).filter(Boolean);touch();render()},{handle:".grip"});
 }
 
 function allFolderOpts(exceptId){const out=[];const walk=(arr,path)=>arr.forEach(n=>{if(!(isF(n)||path.length===0)||n.deleted)return;if(n.id===exceptId)return;const pth=path.concat([n]);out.push({f:n,label:pth.map(f=>f.name).join(" › ")});walk(n.items||[],pth)});walk(cats,[]);return out}
@@ -2463,8 +2474,11 @@ function moveNode(id,targetId){const pr=parentOf(id);if(!pr)return;const i=pr.ar
   saveCfg();render();toast("移動しました")}
 function renderCats(){
   const box=$("cats");box.replaceChildren();box.classList.add("tree");
-  $("editBtn").classList.toggle("on",editing);$("editBtn").textContent=editing?"完了":"編集";
+  $("editBtn").classList.toggle("on",editing);$("editBtn").textContent=editing?"完了":"編集";$("editBtn").hidden=catPickMode;
   $("addCatRow").hidden=!editing;
+  {const pbtn=$("catPickBtn");pbtn.hidden=editing;
+    pbtn.classList.toggle("on",catPickMode&&catPickSel.size>0);
+    pbtn.textContent=!catPickMode?"追加":(catPickSel.size?catPickSel.size+"件を追加":"キャンセル");}
   const ids=cur()?dayItems(sel):[];
   if(!cats.some(c=>!c.deleted))box.append(el("div",{class:"empty"},"フォルダがありません。「編集」から追加してください。"));
   box.dataset.parent="__root__";
@@ -2500,7 +2514,10 @@ function renderCats(){
         container.append(node);
       } else {
         const r=IDX.items[n.id];if(!r)return;
-        if(!editing){
+        if(catPickMode){
+          const on=catPickSel.has(n.id);
+          container.append(el("button",{class:"tnode trow"+(on?" on":""),"data-id":n.id,style:"--c:"+r.color,"aria-pressed":String(on),onclick:()=>{if(on)catPickSel.delete(n.id);else catPickSel.add(n.id);render()}},el("span",{class:"pbx"},on?"✓":""),el("span",{class:"tn"},n.name)));
+        } else if(!editing){
           container.append(el("button",{class:"tnode trow","data-id":n.id,style:"--c:"+r.color,onclick:()=>toggle(n.id)},el("span",{class:"tn"},n.name)));
         } else {
           const inp=el("input",{type:"text",id:"it-"+n.id,value:n.name,"aria-label":"種目名"});
@@ -2669,6 +2686,20 @@ sortable($("wlog"),".dcard",ids=>{if(!sel)return;plan[sel]=ids;savePlan();render
 sortable($("tpls"),".tpl",ids=>{const by={};templates.forEach(t=>by[t.id]=t);templates=ids.map(i=>by[i]).filter(Boolean);touch();render()},{handle:".tplh"});
 $("tplNewBtn").onclick=()=>{const t={id:"tp_"+uid(),name:"",items:[]};templates.push(t);tplEditing=t.id;touch();render()};
 $("tplFromDayBtn").onclick=()=>{const ids=dayItems(sel);if(!ids.length)return;const t={id:"tp_"+uid(),name:mdk(sel)+"のメニュー",items:ids.map(id=>({id,sets:setsOf(sel,id).length||3}))};templates.push(t);tplEditing=t.id;touch();render();};
+// 種目追加画面：種目を複数選んでまとめて追加（テンプレートの選択→追加と同じ流れ）
+function addPickedExercises(){
+  if(!sel)return;const ids=[...catPickSel];if(!ids.length)return;
+  ids.forEach(id=>{const a=(plan[sel]||[]).filter(x=>itemById(x));let key=id,n=2;
+    while(a.includes(key)||(logs[sel]&&logs[sel][key]&&logs[sel][key].some(hasAny)))key=id+"#"+(n++);
+    a.push(key);plan[sel]=a;setSrc(sel,key,defSrc(sel));openEx.add(key);foldReset();openedEx.add(key)});
+  savePlan();catOpen=false;catPickMode=false;catPickSel.clear();render();window.scrollTo({top:0});
+  toast(ids.length+"件追加しました");
+}
+$("catPickBtn").onclick=()=>{
+  if(!catPickMode){catPickMode=true;catPickSel.clear();render();return}
+  if(catPickSel.size){addPickedExercises();return}
+  catPickMode=false;render();
+};
 
 
 
