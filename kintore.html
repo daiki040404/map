@@ -1660,8 +1660,7 @@ function renderEditor(id){
   const k=sel,sets=setsOf(k,id),st=storeOf(k),prev=prevSession(id,k,(st&&!prevAll)?st.id:null),fs=getFields(id),rm=hasRM(fs),ba=rm?bestAll(id):0;
   const ed=el("div",{class:"dedit"});
   const pl=el("div",{class:"prevline"});
-  if(prev){const lbl=st?(prev.store===st.id?"前回（"+st.name+"）":prev.store?"前回（"+((storeById(prev.store)||{}).name||"他店舗")+"）":"前回（全体）"):"前回 ";pl.append(el("span",null,lbl+mdk(prev.k)+"：",el("b",null,prev.sets.map(x=>setTxt(x,id)).join("、"))))}
-  else pl.append(el("span",null,st&&!prevAll?"前回の記録なし（"+st.name+"）":"前回の記録なし"));
+  pl.append(el("button",{class:"mini histbtn",onclick:()=>{tab="rec";recMode="all";recView="list";recExs=new Set([baseId(id)]);recMarks=new Set();recStore=null;render();window.scrollTo({top:0})}},"履歴"));
   if(st)pl.append(el("button",{class:"mini stall",onclick:()=>{prevAll=!prevAll;keepY(render)}},prevAll?"この店舗だけ":"全店舗で見る"));
   if(ba)pl.append(el("span",null,"自己ベスト1RM ",el("b",null,f1(ba)),((getFields(id).find(f=>f.id==="w")||{}).unit||"kg")));
   ed.append(pl);
