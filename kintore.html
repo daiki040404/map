@@ -207,6 +207,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .lrow.selected{border-color:var(--sel);box-shadow:inset 0 0 0 1.5px var(--sel)}
 .lrow.bad{border-color:var(--bad)}
 .lhdr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;cursor:pointer}
+.lhdr.open{justify-content:flex-end;padding:4px 10px}
 .lhead{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:0 0 4.2em;min-width:0}
 .ldate{font-family:var(--f-num);font-size:20px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .lrow.today .ldate{color:var(--accent)}
@@ -1188,8 +1189,8 @@ function listRows(days,keys,monthHeads,condSet){let pm="";
     const chips=chipsFor(dk);
     const head=el("span",{class:"lhead"},el("span",{class:"ldate"},(!monthHeads&&(i===0||newM)?(d.getMonth()+1)+"/":"")+d.getDate()),el("span",{class:"ldow"+(w===0?" sun":"")+(w===6?" sat":"")},DOW[w]),...dayTagList(dk).map(t=>el("span",{class:"dt",style:"color:"+t.color},t.name)),mark?el("span",{class:"lmark","aria-label":"条件に一致"}):null);
     if(notes[dk])head.append(el("span",{class:"lmemo","aria-label":"メモあり"},"✎"));
-    const hdr=el("button",{class:"lhdr","aria-expanded":String(open),onclick:()=>{if(open)rowOpen.delete(dk);else rowOpen.add(dk);sel=dk;keepY(render)},"aria-label":md(d)+"("+DOW[w]+")"},
-      head,
+    const hdr=el("button",{class:"lhdr"+(open?" open":""),"aria-expanded":String(open),onclick:()=>{if(open)rowOpen.delete(dk);else rowOpen.add(dk);sel=dk;keepY(render)},"aria-label":md(d)+"("+DOW[w]+")"},
+      open?null:head,
       open?null:((memosOf(dk).length||notes[dk])?el("span",{class:"lright"},chips,el("span",{class:"lmemos"},...memosOf(dk).map(m=>el("div",null,"・"+m)),notes[dk]?el("div",null,"✎ "+notes[dk]):null)):chips),
       el("span",{class:"lcaret"},open?"▲":"▾"));
     days.append(el("div",{class:"lrow"+(dk===todayK?" today":"")+(dk===sel?" selected":""),"data-k":dk},hdr,open?dayCardBody(dk):null));
