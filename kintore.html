@@ -243,6 +243,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 /* 選択日 */
 .daygroup{scroll-margin-top:calc(var(--abh,64px) + 8px)}
+body.daymodal #dayGroup{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:720px;height:100%;z-index:950;background:var(--bg);overflow-y:auto;padding:14px 16px calc(110px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+body.daymodal #dayGroup .catback2{display:flex}
 .daygroup>.panel+.panel{margin-top:14px}
 .daypanel{border-top:0;border-radius:0 0 14px 14px}
 .daystick{position:sticky;top:var(--abh,64px);z-index:40;background:var(--panel);padding:10px 14px 8px;border:1px solid var(--line);border-radius:12px 14px 0 0;box-shadow:0 6px 10px -8px rgba(0,0,0,.45)}
@@ -685,8 +687,8 @@ a.mlink{color:#4ea1ff;text-decoration:underline;text-underline-offset:2px;word-b
 .dcard .dh .nth{font-size:12px;font-weight:600;opacity:.85}
 html,body{overflow-anchor:none}
 body.catpage #tabMenu>section,body.catpage #tabMenu>div:not(#dayGroup),body.catpage #dayView,body.catpage #catSec .catback{display:none!important}
-body:not(.catpage) .daypanel #dayTags,body:not(.catpage) .daypanel #tagEdit,body:not(.catpage) .daypanel #tplBar,body:not(.catpage) .daypanel #tplConfirm,body:not(.catpage) .daypanel #wlog,body:not(.catpage) .daypanel .memoblock{display:none!important}
-body:not(.catpage) .daypanel:has(#dayView:empty){display:none}
+body:not(.catpage):not(.daymodal) .daypanel #dayTags,body:not(.catpage):not(.daymodal) .daypanel #tagEdit,body:not(.catpage):not(.daymodal) .daypanel #tplBar,body:not(.catpage):not(.daymodal) .daypanel #tplConfirm,body:not(.catpage):not(.daymodal) .daypanel #wlog,body:not(.catpage):not(.daymodal) .daypanel .memoblock{display:none!important}
+body:not(.catpage):not(.daymodal) .daypanel:has(#dayView:empty){display:none}
 body.catopen .daypanel{display:none!important}
 body:not(.catopen) #catSec{display:none}
 body.catpage #catSec{margin-top:0!important;border-top:0;border-radius:0 0 14px 14px}
@@ -939,7 +941,7 @@ let logs={},templates=[],tplEditing=null,tplConfirm=null,tplMng=false,tplOpen=fa
 let saveTplOpen=false,saveTplMode=null,saveTplName="";
 let catPickMode=false,catPickSel=new Set();
 let catTplOpen=false,catTplSel=new Set();
-let customUnits=[],delAsk=false,trash=[],prevTab="menu",newOpen=new Set(),allMode=false,calMonth=null,recMarks=new Set(),tab="menu",recMode="all",recYear=null,recMonth=null,recView="list",recCalM=null,recList=[],recFrom="",recTo="",recDay="",recAsc=false,recAllBack=45,recAllFwd=14,anMetric="max",anType="bar",anEx=null,recMkOpen=null,memoOpen=false,catOpen=false,renOpen=false,pOpen=false,renId=null,pMenuId=null,pDelId=null,catPage=false,catY=0,recExs=new Set(),recExOpen=false,recExTop=0,recDelAsk=null,popStore=false,recStore=null,prevAll=false,popTag=false,popEditMode=null;
+let customUnits=[],delAsk=false,trash=[],prevTab="menu",newOpen=new Set(),allMode=false,calMonth=null,recMarks=new Set(),tab="menu",recMode="all",recYear=null,recMonth=null,recView="list",recCalM=null,recList=[],recFrom="",recTo="",recDay="",recAsc=false,recAllBack=45,recAllFwd=14,anMetric="max",anType="bar",anEx=null,recMkOpen=null,memoOpen=false,catOpen=false,renOpen=false,pOpen=false,renId=null,pMenuId=null,pDelId=null,catPage=false,catY=0,dayModal=false,recExs=new Set(),recExOpen=false,recExTop=0,recDelAsk=null,popStore=false,recStore=null,prevAll=false,popTag=false,popEditMode=null;
 let collapsed=(()=>{try{return new Set(JSON.parse(localStorage.getItem("kintore-collapsed")||"[]"))}catch(e){return new Set()}})();
 const saveCollapsed=()=>{try{localStorage.setItem("kintore-collapsed",JSON.stringify([...collapsed]))}catch(e){}};
 const liveTags=g=>tags.filter(t=>!t.deleted&&(!g||(t.group||"plan")===g));
@@ -1124,7 +1126,7 @@ function renderInner(){
   $("reflPanel").hidden=allMode||!p;$("reflSub").textContent=p&&!allMode?pLabel(p):"";
   renderRecords();
   document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
-  catPage=tab==="log";if(!catPage)catOpen=false;document.body.classList.toggle("catpage",catPage);document.body.classList.toggle("catopen",catPage&&catOpen);renderDayView();{const tt=tplOpen&&tplEditing&&templates.find(x=>x.id===tplEditing);$("catDate").textContent=(tt&&catOpen)?("テンプレート"+(tt.name?"「"+tt.name+"」":"")+"に追加"):""}$("fabAdd").hidden=!(tab==="menu"||(catPage&&!catOpen));
+  catPage=tab==="log";if(!catPage&&!dayModal)catOpen=false;document.body.classList.toggle("catpage",catPage);document.body.classList.toggle("catopen",catOpen);document.body.classList.toggle("daymodal",dayModal);renderDayView();{const tt=tplOpen&&tplEditing&&templates.find(x=>x.id===tplEditing);$("catDate").textContent=(tt&&catOpen)?("テンプレート"+(tt.name?"「"+tt.name+"」":"")+"に追加"):""}$("fabAdd").hidden=dayModal||!(tab==="menu"||(catPage&&!catOpen));
   $("tabMenu").hidden=tab!=="menu"&&tab!=="log";$("tabTpl").hidden=tab!=="tpl";$("tabRec").hidden=tab!=="rec";$("tabTrash").hidden=tab!=="trash";
   renderTrash();paintHist();
 }
@@ -1231,7 +1233,7 @@ function pickDay(dk){const c=cur();
   const q=sorted().filter(x=>inP(x,dk));
   if(q.length){curId=q[q.length-1].id;userNavigated=true;sel=dk;render();return}
   sel=dk;render()}
-function openAddFor(k){sel=k;const q=periodFor(k);if(q){curId=q.id;userNavigated=true}catPickMode=false;catPickSel.clear();catY=window.scrollY;tab="log";catOpen=true;render();window.scrollTo({top:0})}
+function openAddFor(k){sel=k;const q=periodFor(k);if(q){curId=q.id;userNavigated=true}catPickMode=false;catPickSel.clear();catY=window.scrollY;dayModal=true;catOpen=true;render();window.scrollTo({top:0})}
 function monthGrid(days,y,m,outFn,nav,onlyWeeksIn){
   const first=new Date(y,m-1,1),n=new Date(y,m,0).getDate();
   if(onlyWeeksIn){ // 期間にかかる週だけ表示
@@ -2331,7 +2333,7 @@ document.querySelectorAll(".tabbar button").forEach(b=>b.addEventListener("click
 // 右下の＋：種目リストの画面へ（選んでいる日に追加する）
 $("fabAdd").onclick=()=>{catPickMode=false;catPickSel.clear();if(tab==="menu"){catY=window.scrollY;tab="log";catOpen=false;render();window.scrollTo({top:0});return}catOpen=true;render();window.scrollTo({top:0})};
 $("catBack2").onclick=()=>$("catBack").click();
-$("catBack").onclick=()=>{catPickMode=false;catPickSel.clear();if(catOpen){catOpen=false;render();window.scrollTo({top:0});return}tab="menu";render();window.scrollTo({top:catY})};
+$("catBack").onclick=()=>{catPickMode=false;catPickSel.clear();if(catOpen){catOpen=false;render();window.scrollTo({top:0});return}dayModal=false;tab="menu";render();window.scrollTo({top:catY})};
 
 // ===== テンプレート =====
 const tplColor=t=>{for(const x of t.items){const r=itemById(x.id);if(r&&!r.item.deleted)return r.cat.color}return "var(--muted)"};
