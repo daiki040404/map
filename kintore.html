@@ -1251,15 +1251,19 @@ function listMonth(days){
 // 条件（種目）に合う日かどうか
 function condDayMatch(k,sset){if(!sset)return true;const ids=new Set([...dayItems(k),...Object.keys(logs[k]||{})]);for(const id of ids)if(sset.has(id))return true;return false}
 // リスト：今日を含む週を7日だけ表示。‹ › で先週・翌週。条件で種目を絞れる
-let weekRef=null;
+let weekRef=null,weekFree=false;
 function listWeek(days,condSet){
   if(!weekRef)weekRef=todayK;
-  const d=parse(weekRef),mo=(d.getDay()+6)%7,mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-mo);
+  let mon;
+  if(weekFree){mon=parse(weekRef)}
+  else{const d=parse(weekRef),mo=(d.getDay()+6)%7;mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-mo)}
   const keys=[];for(let i=0;i<7;i++)keys.push(key(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i)));
-  const sun=parse(keys[6]),isThis=keys.includes(todayK);
-  const shift=n=>{const t=parse(weekRef);t.setDate(t.getDate()+n*7);weekRef=key(t);render()};
+  const sun=parse(keys[6]),isThis=!weekFree&&keys.includes(todayK);
+  const shift=n=>{const t=weekFree?parse(weekRef):mon;t.setDate(t.getDate()+n*7);weekRef=key(t);render()};
+  const wkPick=el("input",{type:"date",class:"dpick","aria-label":"表示する週の初日を選ぶ",value:weekFree?weekRef:key(mon)});
+  wkPick.addEventListener("change",()=>{if(wkPick.value&&/^\d{4}-\d{2}-\d{2}$/.test(wkPick.value)){weekRef=wkPick.value;weekFree=true;render()}});
   days.append(el("div",{class:"monhead"},el("button",{class:"navbtn","aria-label":"前の週",onclick:()=>shift(-1)},"‹"),
-    el("button",{class:"mt mtbtn","aria-label":"今週に戻る",onclick:()=>{weekRef=todayK;render()}},md(mon)+" 〜 "+md(sun)+(isThis?"（今週）":"")),
+    el("span",{class:"mt mtbtn dhdate","aria-label":"表示する週の初日を選ぶ",title:"タップで週の初日を変更"},md(mon)+" 〜 "+md(sun)+(isThis?"（今週）":""),wkPick),
     el("button",{class:"navbtn","aria-label":"次の週",onclick:()=>shift(1)},"›")));
   listRows(days,keys,false,condSet);}
 function renderMonth(days,condSet){
