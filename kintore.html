@@ -247,7 +247,7 @@ body.daymodal #dayGroup{position:fixed;top:0;left:50%;transform:translateX(-50%)
 body.daymodal #dayGroup .catback2{display:flex}
 .daygroup>.panel+.panel{margin-top:14px}
 .daypanel{border-top:0;border-radius:0 0 14px 14px}
-.daystick{position:sticky;top:var(--abh,64px);z-index:40;background:var(--panel);padding:10px 14px 8px;border:1px solid var(--line);border-radius:12px 14px 0 0;box-shadow:0 6px 10px -8px rgba(0,0,0,.45)}
+.daystick{position:relative;background:var(--panel);padding:10px 14px 8px;border:1px solid var(--line);border-radius:12px 14px 0 0;box-shadow:0 6px 10px -8px rgba(0,0,0,.45)}
 .dayhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .daystick .dsum{margin-top:6px;gap:4px}
 .daystick .dsum div{padding:3px 2px;border-radius:8px}
@@ -506,7 +506,7 @@ button.rmopt .tbx{grid-row:auto!important}.dcard .dh .exmenu .rmmenu .mini:not(.
 .tedit select{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:4px;width:5.6em;flex:none}
 .tadd{display:flex;gap:5px;flex-wrap:wrap}
 .tnew{border:1.5px dashed var(--line);background:transparent;border-radius:10px;padding:8px 10px;text-align:left;font-size:14px;font-weight:700;color:var(--muted)}
-.thead.fhead.top{position:sticky;top:calc(var(--abh,64px) + var(--dsh,0px) - 1px);z-index:30;box-shadow:0 4px 8px -6px rgba(0,0,0,.5)}
+.thead.fhead.top{position:sticky;top:calc(var(--abh,64px) - 1px);z-index:30;box-shadow:0 4px 8px -6px rgba(0,0,0,.5)}
 .fhead.drop-into{outline:3px dashed var(--accent);outline-offset:2px}
 .tadd input:focus,.tadd input:focus-visible{outline:none;box-shadow:none;border-color:var(--line)}
 .tadd input{font:inherit;font-size:16px;border:1px dashed var(--line);background:transparent;color:var(--fg);border-radius:8px;padding:4px 7px;flex:1 1 8em;min-width:0}
