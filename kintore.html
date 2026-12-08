@@ -711,6 +711,7 @@ body.catopen #catSec{padding-bottom:110px}body.catopen #editBtn{position:fixed;r
 body.catopen #catPickBtn{position:fixed;right:88px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:790;height:38px;min-width:64px;max-width:40vw;white-space:nowrap;padding:0 12px;border-radius:19px;font-size:13px;font-weight:700;background:var(--panel);color:var(--fg);border:2px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.3)}body.catopen #catPickBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .trow .pbx{width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
 .fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:790;width:38px;height:38px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;font-weight:400;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.4);padding:0}
+body:has(#wlog :is(input,textarea):focus) .fab{display:none}
 .fab[hidden]{display:none}
 .pselrow{display:flex;align-items:center;justify-content:center;gap:2px;min-width:0}
 .kebab{flex:none;width:30px;height:30px;border:0;background:transparent;color:var(--muted);font-size:20px;font-weight:700;padding:0;border-radius:8px;line-height:1}
@@ -1586,7 +1587,7 @@ const f1=x=>x==null?"—":String(Math.round(x*10)/10);
 const setsOf=(k,id)=>(logs[k]&&logs[k][id])||[];
 // ===== 記録する項目（種目ごと）と単位 =====
 const DEF_FIELDS=[{id:"w",type:"num",unit:"kg"},{id:"r",type:"num",unit:"回"}];
-const BASE_UNITS=["kg","lb","回","km","m","kcal"];
+const BASE_UNITS=["kg","lb","自重","回","km","m","kcal"];
 const allUnits=()=>BASE_UNITS.filter(u=>!customUnits.includes("!"+u)).concat(customUnits.filter(u=>!BASE_UNITS.includes(u)&&u[0]!=="!"));
 let unitEdit=false;
 function getFields(id){const r=itemById(id);const f=(r&&r.item.fields&&r.item.fields.length)?r.item.fields:DEF_FIELDS;return f.slice(0,2)}
