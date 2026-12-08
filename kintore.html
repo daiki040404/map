@@ -707,8 +707,13 @@ body.catpage #catSec{margin-top:0!important;border-top:0;border-radius:0 0 14px 
 .catback{display:none;align-items:center;gap:10px;margin-bottom:10px}
 body.catpage .catback{display:flex}
 .catback .cbt{font-weight:700;font-size:16px}
-body.catopen #catSec{padding-bottom:110px}body.catopen #editBtn{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:790;height:38px;min-width:64px;padding:0 14px;border-radius:19px;font-size:13px;font-weight:700;background:var(--panel);color:var(--fg);border:2px solid var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.3)}body.catopen #editBtn.on{background:var(--accent);color:#fff}
-body.catopen #catPickBtn{position:fixed;right:88px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:790;height:38px;min-width:64px;max-width:40vw;white-space:nowrap;padding:0 12px;border-radius:19px;font-size:13px;font-weight:700;background:var(--panel);color:var(--fg);border:2px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.3)}body.catopen #catPickBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+body.catopen #catSec{padding-bottom:110px}
+body.catopen #catEditBar{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:790;display:flex;gap:8px;max-width:calc(100vw - 28px)}
+body.catopen #editBtn,body.catopen #catPickBtn{height:38px;min-width:64px;max-width:40vw;white-space:nowrap;padding:0 14px;border-radius:19px;font-size:13px;font-weight:700;background:var(--panel);color:var(--fg);box-shadow:0 4px 12px rgba(0,0,0,.3);flex:none}
+body.catopen #editBtn{border:2px solid var(--accent)}
+body.catopen #editBtn.on{background:var(--accent);color:#fff}
+body.catopen #catPickBtn{border:2px solid var(--line)}
+body.catopen #catPickBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .trow .pbx{width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
 .fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:790;width:38px;height:38px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;font-weight:400;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.4);padding:0}
 body:has(#wlog :is(input,textarea):focus) .fab{display:none}
@@ -834,8 +839,10 @@ body:has(#wlog :is(input,textarea):focus) .fab{display:none}
     <div class="tplbar cattplbar" id="catTplBar"></div>
     <div class="palhead">
       <div class="label">種目リスト</div>
-      <button class="edittoggle" id="editBtn">編集</button>
-      <button class="edittoggle" id="catPickBtn">追加</button>
+      <div class="cteditbar" id="catEditBar">
+        <button class="edittoggle" id="catPickBtn">追加</button>
+        <button class="edittoggle" id="editBtn">編集</button>
+      </div>
     </div>
     <div class="cats" id="cats"></div>
     <div class="addrow" id="addCatRow" hidden>
@@ -2648,13 +2655,13 @@ function toggle(id){
   if(tt){const r=itemById(id),nm=r?r.item.name:"";if(tt.items.some(x=>x.id===id)){toast("「"+nm+"」はもう入っています");return}
     tt.items.push({id,sets:3});touch();const wasOpen=catOpen;catOpen=false;render();
     if(wasOpen){const c=document.querySelector('.tpli[data-id="'+id+'"]');if(c)c.scrollIntoView({block:"center"})}
-    toast("「"+nm+"」をテンプレートに追加しました");return}
+    return}
   if(!sel)return;const a=(plan[sel]||[]).filter(x=>itemById(x));let key=id,n=2;while(a.includes(key)||(logs[sel]&&logs[sel][key]&&logs[sel][key].some(hasAny)))key=id+"#"+(n++);
   a.push(key);plan[sel]=a;setSrc(sel,key,defSrc(sel));openEx.add(key);foldReset();openedEx.add(key);
   // 押した種目の行が指の下から動かないように（ブラウザ任せの自動補正は切ってある）
   const q='#cats .trow[data-id="'+id+'"]',an=document.querySelector(q),t0=an?an.getBoundingClientRect().top:null;
-  if(catOpen){catOpen=false;savePlan();render();const c=document.querySelector('#wlog .dcard[data-id="'+key+'"]');if(c)c.scrollIntoView({block:"center"});const r=itemById(id);toast("「"+(r?r.item.name:"")+"」を追加しました");return}
-  savePlan();render();if(t0!=null){const an2=document.querySelector(q);if(an2){const d=an2.getBoundingClientRect().top-t0;if(Math.abs(d)>1)window.scrollTo(0,window.scrollY+d)}}const r=itemById(id);toast("「"+(r?r.item.name:"")+"」を追加しました")}
+  if(catOpen){catOpen=false;savePlan();render();const c=document.querySelector('#wlog .dcard[data-id="'+key+'"]');if(c)c.scrollIntoView({block:"center"});return}
+  savePlan();render();if(t0!=null){const an2=document.querySelector(q);if(an2){const d=an2.getBoundingClientRect().top-t0;if(Math.abs(d)>1)window.scrollTo(0,window.scrollY+d)}}}
 
 // ---------- rule form ----------
 let ftype="gap";const form={a:"",b:"",n:1,both:false,d:7,min:1,max:1,nomax:false};
@@ -2705,7 +2712,6 @@ function addPickedExercises(){
     while(a.includes(key)||(logs[sel]&&logs[sel][key]&&logs[sel][key].some(hasAny)))key=id+"#"+(n++);
     a.push(key);plan[sel]=a;setSrc(sel,key,defSrc(sel));openEx.add(key);foldReset();openedEx.add(key)});
   savePlan();catOpen=false;catPickMode=false;catPickSel.clear();render();window.scrollTo({top:0});
-  toast(ids.length+"件追加しました");
 }
 $("catPickBtn").onclick=()=>{
   if(!catPickMode){catPickMode=true;catPickSel.clear();render();return}
