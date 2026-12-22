@@ -129,22 +129,6 @@ table.bonus tr:last-child td { border-bottom: none; }
     <input type="file" id="importFile" accept="application/json,.json" style="display:none">
   </div>
 
-  <div class="card">
-    <h2>設定（全月度に適用）</h2>
-    <div class="settings">
-      <div class="field"><label>補償給 賃率<span class="unit">%</span></label><input type="number" id="rateShotei" value="52" min="0" step="0.1"></div>
-      <div class="field"><label>公出 賃率<span class="unit">%</span></label><input type="number" id="rateKoshutsu" value="62" min="0" step="0.1"></div>
-      <div class="field"><label>新人保障①<span class="unit">円（通勤費を除く）</span></label><input type="number" id="guarantee" placeholder="なし" min="0"></div>
-      <div class="field"><label>保障①の最後の月度</label><input type="month" id="guaranteeEnd"></div>
-      <div class="field"><label>新人保障②<span class="unit">円（①の後）</span></label><input type="number" id="guarantee2" placeholder="なし" min="0"></div>
-      <div class="field"><label>保障②の最後の月度</label><input type="month" id="guaranteeEnd2"></div>
-      <div class="field"><label>通勤交通費<span class="unit">円／月</span></label><input type="number" id="commute" placeholder="0" min="0"></div>
-      <div class="field"><label>本採用になった月度</label><input type="month" id="honsaiyo"></div>
-      <div class="field"><label>雇用保険料率<span class="unit">%</span></label><input type="number" id="empRate" value="0.5" min="0" step="0.05"></div>
-    </div>
-    <p class="formula">新人保障は①の最後の月度まで①、その後は②の最後の月度まで②の額で計算（最後の月度が空欄ならずっと続く）。本採用の月度が空欄なら試採用（本給208,040円）で計算します。</p>
-  </div>
-
   <div class="monthbar">
     <div class="nav">
       <button class="arrow" id="prevM" title="前の月度">‹</button>
@@ -168,29 +152,45 @@ table.bonus tr:last-child td { border-bottom: none; }
   </div>
 
   <div class="card">
-    <h2>この月度の残業・控除（明細の数字）</h2>
-    <div class="settings">
-      <div class="field"><label>残業時間<span class="unit">h</span></label><input type="number" id="m_ot" placeholder="0" step="0.5"></div>
-      <div class="field"><label>深夜時間<span class="unit">h</span></label><input type="number" id="m_night" placeholder="0" step="0.5"></div>
-      <div class="field"><label>健康保険料<span class="unit">円</span></label><input type="number" id="m_kenpo"></div>
-      <div class="field"><label>厚生年金保険料<span class="unit">円</span></label><input type="number" id="m_nenkin"></div>
-      <div class="field"><label>住民税<span class="unit">円</span></label><input type="number" id="m_jumin"></div>
-      <div class="field"><label>その他の控除<span class="unit">円（納金差額など）</span></label><input type="number" id="m_otherDed" placeholder="0"></div>
-      <div class="field"><label>その他の支給<span class="unit">円（休暇手当など）</span></label><input type="number" id="m_otherPay" placeholder="0"></div>
-    </div>
-    <label class="check"><input type="checkbox" id="m_full"> 満勤（欠勤なし。補償給の対象）</label>
-    <p class="formula">健保・厚年・住民税は、一度入れると次の月度からも同じ額を使います。変わった月度で入れ直してください。残業・深夜は、明細に「看做残・看做深」があればその時間を入れます。</p>
-  </div>
-
-  <div class="card">
-    <h2>給与（この月度）</h2>
+    <h2>給与</h2>
     <div class="result-grid">
       <div class="stat big"><div class="k">総支給</div><div class="v" id="gross">—</div><div class="breakdown" id="grossNote"></div></div>
       <div class="stat big"><div class="k">手取りの目安</div><div class="v" id="net">—</div><div class="breakdown" id="netNote"></div></div>
     </div>
     <p class="warn" id="insWarn" style="display:none">※ 健康保険料か厚生年金が未入力です。手取りが実際より多く出ています。</p>
     <table class="detail" id="detail"></table>
-    <p class="formula">歩合給＝（所定営収 − 402,000）× 歩率 − 第二足切 × 乗務数。補償給＝所定営収 × 52% −（本給＋歩合給＋残業＋深夜）。どちらもマイナスなら0円。所得税は扶養0人・甲欄の概算です。</p>
+    <p class="formula">所得税は扶養0人として計算した概算です。</p>
+  </div>
+
+  <div class="card">
+    <h2>この月度の残業・控除</h2>
+    <div class="settings">
+      <div class="field"><label>残業時間<span class="unit">h</span></label><input type="number" id="m_ot" placeholder="0" step="0.5"></div>
+      <div class="field"><label>深夜時間<span class="unit">h</span></label><input type="number" id="m_night" placeholder="0" step="0.5"></div>
+      <div class="field"><label>健康保険料<span class="unit">円</span></label><input type="number" id="m_kenpo"></div>
+      <div class="field"><label>厚生年金保険料<span class="unit">円</span></label><input type="number" id="m_nenkin"></div>
+      <div class="field"><label>住民税<span class="unit">円</span></label><input type="number" id="m_jumin"></div>
+      <div class="field"><label>その他の控除<span class="unit">円</span></label><input type="number" id="m_otherDed" placeholder="0"></div>
+      <div class="field"><label>その他の支給<span class="unit">円</span></label><input type="number" id="m_otherPay" placeholder="0"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="m_full"> 満勤</label>
+    <p class="formula">健保・厚年・住民税は、一度入れると次の月度からも同じ額を使います。変わった月度で入れ直してください。残業・深夜は、明細に「看做残・看做深」があればその時間を入れます。</p>
+  </div>
+
+  <div class="card">
+    <h2>設定</h2>
+    <div class="settings">
+      <div class="field"><label>補償給 賃率<span class="unit">%</span></label><input type="number" id="rateShotei" value="52" min="0" step="0.1"></div>
+      <div class="field"><label>公出 賃率<span class="unit">%</span></label><input type="number" id="rateKoshutsu" value="62" min="0" step="0.1"></div>
+      <div class="field"><label>新人保障①<span class="unit">円</span></label><input type="number" id="guarantee" placeholder="なし" min="0"></div>
+      <div class="field"><label>保障①の最後の月度</label><input type="month" id="guaranteeEnd"></div>
+      <div class="field"><label>新人保障②<span class="unit">円</span></label><input type="number" id="guarantee2" placeholder="なし" min="0"></div>
+      <div class="field"><label>保障②の最後の月度</label><input type="month" id="guaranteeEnd2"></div>
+      <div class="field"><label>通勤交通費<span class="unit">円／月</span></label><input type="number" id="commute" placeholder="0" min="0"></div>
+      <div class="field"><label>本採用になった月度</label><input type="month" id="honsaiyo"></div>
+      <div class="field"><label>雇用保険料率<span class="unit">%</span></label><input type="number" id="empRate" value="0.5" min="0" step="0.05"></div>
+    </div>
+    <p class="formula">新人保障は①の最後の月度まで①、その後は②の最後の月度まで②の額で計算。本採用の月度が空欄なら試採用で計算します。</p>
   </div>
 
   <div class="card">
@@ -384,12 +384,12 @@ table.bonus tr:last-child td { border-bottom: none; }
       var note="";
       if(c.shinjin>0){
         var need=Math.ceil((c.gAmt-c.koshutsu-c.other)/(state.settings.rateShotei/100))-st.shoteiSum;
-        note="新人保障（"+yen(c.gAmt)+"）が効いています。保障なしなら "+yen(c.gross-c.shinjin)+"。所定営収があと約"+yen(need)+"で保障を超えます";
+        note="新人保障 "+yen(c.gAmt)+" が効いています。保障なしなら "+yen(c.gross-c.shinjin)+"。所定営収があと約"+yen(need)+"で保障を超えます";
       } else if(c.gOn) note="新人保障の額を超えています";
       $("grossNote").textContent=note;
       $("netNote").textContent="総支給 "+yen(c.gross)+" − 控除 "+yen(c.ded);
       var rows=[["本給",c.base],["歩合給 <span class='n'>歩率"+(c.rate*100).toFixed(2)+"%</span>",c.buai],["残業手当",c.ot],["深夜業手当",c.night],["補償給",c.hosho],["公出手当",c.koshutsu],["その他の支給",c.other],["新人保障",c.shinjin],["通勤交通費",c.commute],["総支給",c.gross,1],
-        ["雇用保険料",-c.koyo],["健康保険料",-(c.kenpo||0)],["厚生年金保険料",-(c.nenkin||0)],["所得税（概算）",-c.tax],["住民税",-c.jumin],["その他の控除",-c.otherDed],["手取りの目安",c.net,1]];
+        ["雇用保険料",-c.koyo],["健康保険料",-(c.kenpo||0)],["厚生年金保険料",-(c.nenkin||0)],["所得税",-c.tax],["住民税",-c.jumin],["その他の控除",-c.otherDed],["手取りの目安",c.net,1]];
       $("detail").innerHTML=rows.filter(function(x){ return x[2]||x[1]; }).map(function(x){ return "<tr"+(x[2]?" class='sum'":"")+"><td>"+x[0]+"</td><td>"+(x[1]<0?"−"+yen(-x[1]):yen(x[1]))+"</td></tr>"; }).join("");
     }
     document.getElementById("reserve").textContent=yen(reserve);
