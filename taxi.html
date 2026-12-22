@@ -1,0 +1,539 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="営業日報">
+<title>タクシー営業日報</title>
+<style>
+:root{--bg:#f2f5f8;--paper:white;--ink:#142945;--sub:#526781;--line:#dbe3ed;--blue:#195ac7;--soft:#eef4ff;--warn:#bf3434;--green:#007760;--gold:#995100}
+.dark{color-scheme:dark;--bg:#0e1724;--paper:#192638;--ink:#edf4ff;--sub:#b3c3d8;--line:#374760;--blue:#8dbaff;--soft:#233957;--warn:#ff9393;--green:#60d8bb;--gold:#ffc778}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,'Yu Gothic',sans-serif;font-variant-numeric:tabular-nums}
+main,header{max-width:1440px;margin:auto;padding:0 3%}header,.flex,nav,summary{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{padding-block:21px 12px}h1,h2{margin:0;font-size:21px}h2{font-size:17px}.grow{flex:1}.logo{background:#ffcb36;color:#17263a;font:bold 15px system-ui;padding:6px 9px;border-radius:7px;border-bottom:5px dashed #17263a}
+button,input,select,textarea,summary{font:inherit;color:inherit}button,select,summary,[type=checkbox]{cursor:pointer}
+button,input,select,textarea{border:1px solid var(--line);background:var(--paper);padding:8px;border-radius:8px;min-width:0;min-height:40px}
+button{font-weight:600;padding:8px 13px}button:hover,summary:hover{color:var(--blue);border-color:var(--blue)}
+input,select,textarea{width:100%;display:block}input[type=checkbox]{display:inline;width:18px;height:18px;min-height:0;vertical-align:middle;accent-color:#215fcd}
+:focus-visible{outline:2px solid var(--blue)}small,label,.muted{color:var(--sub);font-size:13px}label input,label select{color:var(--ink);font-size:15px}
+section,details.panel,dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:16px}
+nav{padding:12px 0}nav input{width:164px;font-weight:bold}#status{overflow-wrap:anywhere}#stats{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:7px 0 14px}
+.stat{background:var(--paper);border:1px solid var(--line);padding:14px 20px;border-radius:13px;color:var(--accent);font-weight:bold}
+.t0{--accent:var(--blue)}.t1{--accent:var(--gold)}.t2{--accent:var(--green)}
+.stat.t0{background:#163e78;color:white;border-color:transparent}.stat b{display:block;font-size:clamp(20px,2.6vw,34px);letter-spacing:-.02em}.stat span{float:right;font-weight:500}
+#basic,.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px}
+summary{font-weight:bold;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'＋';margin-left:auto}details[open]>summary:after{content:'−'}
+#filters label{cursor:pointer;font-weight:bold;color:var(--accent)}.sheet{padding:0;overflow:auto}.tools{padding:16px}
+table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:10px 7px;border-block:1px solid var(--line)}th{background:var(--bg);color:var(--sub);font-size:12px}
+td:first-child{border-left:4px solid var(--accent);font-weight:bold;color:var(--accent);white-space:nowrap}
+td input,td textarea{border-color:transparent;background:var(--bg);padding:6px}td input[type=time]{width:112px}td textarea{resize:none;min-height:42px;overflow-y:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
+td .money{text-align:right;width:93px}.total{color:var(--accent);font-weight:700}.bad{color:var(--warn)!important}
+#plus,.primary{background:#185bc6;color:white;border:none}#plus{width:100%;padding:12px}#plus:hover,.primary:hover{background:#124da7}.foot{padding:15px}
+dialog{width:min(470px,94%);margin:auto;max-height:90dvh}dialog::backdrop{background:#081b386e}dialog h2{margin-bottom:15px}dialog button{min-height:45px}#fields>label,#fields>button,#fields>div{margin-block:8px;display:block;width:100%}#fields label{font-size:16px}#fields .pay{display:grid;grid-template-columns:1fr 45%;align-items:center;min-height:43px}#fields input:not([type=checkbox]){font-size:16px}
+#payments div{display:flex;justify-content:space-between;gap:5px;border-bottom:1px solid var(--line);padding:6px 0}
+[hidden],#print{display:none!important}footer{padding:0 0 80px}#account{overflow-wrap:anywhere}
+@media(max-width:1100px){
+thead{display:none}tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;gap:8px;border-top:1px solid var(--line);border-left:4px solid var(--accent)}
+td,td:first-child{border:0;padding:0;min-width:0}td:before{content:attr(data-title);display:block;color:var(--sub);font-size:12px;font-weight:400}
+td input[type=time],td .money,td button{width:100%}td:first-child{grid-column:span 2}td:last-child{grid-column:4;grid-row:1}td:last-child button{min-height:34px;padding:3px}
+td.skip{display:none}td.route{grid-column:span 2}td:first-child{grid-column:1/4}td.total{font-size:18px}input:not([type=checkbox]),textarea,select{font-size:16px!important}#basic,.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:660px){
+header{gap:6px;padding-block:14px 6px}h1{font-size:16px}.logo{font-size:11px}button{padding:7px 9px;font-size:13px}
+#stats{gap:5px;padding-bottom:9px}.stat{padding:8px 6px;font-size:12px;border-radius:9px}.stat b{font-size:clamp(14px,4.3vw,22px);overflow-wrap:anywhere}
+section,details.panel{padding:12px}.sheet{padding:0}#basic,.grid,tr{grid-template-columns:repeat(2,minmax(0,1fr))}td:first-child{grid-column:1}td.route{grid-column:1/-1}td:last-child{grid-column:2}
+nav{gap:5px}nav input{width:150px}.tools{padding:11px}#filters{width:100%}#filters label{flex:1}
+#login{font-size:12px}#stats{top:env(safe-area-inset-top)}}
+@page{size:A4 landscape;margin:10mm}
+@media print{body>*:not(#print){display:none!important}#print{display:block!important}body{color:black;background:white;font-size:10pt}#print tr{display:table-row;break-inside:avoid}#print thead{display:table-header-group}#print td,#print th{border:1px solid #888;color:black;padding:4px;white-space:pre-wrap;overflow-wrap:anywhere;background:white}#print table{table-layout:fixed}#print td:before{display:none}}
+#boot:not([hidden])~header,#boot:not([hidden])~main{display:none}
+@media screen and (max-width:1100px){
+.sheet table,.sheet tbody{display:block;width:100%}
+.sheet td{display:block}
+.sheet tr{width:100%}
+input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
+input::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
+td input,td textarea,button,select,input:not([type=checkbox]){min-height:44px}
+td textarea{min-height:46px}
+}
+@media screen and (max-width:660px){
+nav{display:grid;grid-template-columns:44px minmax(0,1fr) 22px 44px 60px;gap:5px}
+nav input{width:100%;padding:5px}nav .grow{display:none}
+#historyBtn{grid-column:1/3}#csv{grid-column:3/5}#pdf{grid-column:5}
+#pdf{font-size:13px;padding:3px}.pdfSuffix{display:none}
+#filters label{display:flex;align-items:center;min-height:40px}
+td:first-child{align-self:center;font-size:16px}
+td:last-child button{width:auto;float:right;color:var(--sub);padding:4px 10px}
+}
+#imageDialog{width:min(950px,97vw);max-height:92vh;padding:0}
+#imageDialog section{padding:10px;margin:10px;background:var(--bg)}
+#imageDialog a{color:var(--blue);padding:10px}
+#imageDialog h2{margin:0}
+#imageActions{display:flex;gap:8px;margin-top:8px}
+#imageActions button{flex:1;min-height:46px;font-size:15px}
+#imageDialog .sheetView img{-webkit-touch-callout:default;user-select:auto}
+#imageDialog a{font-size:14px;font-weight:600}
+#sheetNote{line-height:1.5}
+#sheetBar{position:sticky;top:0;padding:12px;background:var(--paper);border-bottom:1px solid var(--line)}
+#sheetNote{margin:8px 0 0;display:block}
+.sheetView{overflow:auto;margin-top:8px;max-height:65vh}
+.sheetView img{display:block;width:100%}
+.sheetView.large img{width:1200px;max-width:none}
+@media(max-width:660px){
+ nav{grid-template-columns:44px minmax(0,1fr) 22px 44px 60px}
+ #historyBtn{grid-column:1/3}#csv{grid-column:3/5}#pdf{grid-column:5}
+ #share{grid-column:1/-1;min-height:44px}
+}
+</style></head><body>
+<aside id="boot" style="margin:24px auto;padding:20px;max-width:480px;background:var(--paper);border-radius:16px"><h2>タクシー営業日報</h2><p>この画面で入力欄が表示されない場合は、ファイルのプレビューを閉じ、Safariで公開済みの日報ページを開いてください。</p><p>記録の追加や保存には JavaScript が必要です。</p></aside>
+<header><span class="logo">TAXI</span><h1 class="grow">営業日報</h1><button id="theme" aria-label="テーマ切替">☾</button><button id="login">Google ログイン</button></header>
+<main>
+<div class="flex muted"><span id="account"></span><span id="status" role="status"></span><button id="retry" hidden>再同期</button><button hidden id="import">端末の日報を取り込む</button></div>
+<nav><button id="prev" aria-label="前日">‹</button><input type="date" id="date" aria-label="出庫日"><b id="weekday"></b><button id="next" aria-label="翌日">›</button><button id="today">今日</button><span class="grow"></span><button id="historyBtn">日報履歴</button><button id="csv">CSV</button><button id="pdf" aria-label="印刷・PDF">印刷<span class="pdfSuffix">・PDF</span></button><button class="primary" id="share">共有</button></nav>
+<div id="stats"></div>
+<details class="panel" open><summary>乗務情報 <small id="times"></small></summary><div id="basic"></div></details>
+<section class="sheet"><div class="flex tools"><h2 class="grow">乗務記録</h2><div class="flex" id="filters">条件</div></div>
+<table><thead><tr><th>回数</th><th>乗車地・休憩場所</th><th>降車地</th><th>開始・時刻</th><th>終了</th><th>料金（円）</th><th>経路</th><th>種類別累計</th><th>支払い</th><th>詳細</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<div class="foot"><button id="plus">＋　記録を追加</button><p class="muted" id="range"></p><div id="notice" class="bad"></div></div></section>
+<details class="panel"><summary>支払い方法別の合計 <span id="warn" class="bad"></span></summary><div class="grid" id="payments"></div></details>
+<footer class="flex"><small class="grow">印刷・CSV は絞り込みに関係なく日報全体を出力します。</small><button id="erase" class="bad">日報を削除</button></footer>
+</main><dialog id="modal"><h2 id="title"></h2><div id="fields"></div><button class="primary" id="done" style="width:100%">閉じる</button></dialog><dialog id="imageDialog" aria-labelledby="imageHeading"><div id="sheetBar"><div class="flex"><h2 class="grow" id="imageHeading">日報画像</h2><button id="closeSheets">閉じる</button></div><div id="imageActions"><button class="primary" id="saveSheets" hidden>画像で保存</button><button id="sendSheets" hidden></button></div><small id="sheetNote" role="status"></small></div><div id="sheetPreview"></div></dialog><div id="print"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),types=['営業','空転','休憩'],methods=['現金','クレカ','クイックペイ','ID','交通','QR','チケット','Go','他'];
+const meta={out:'出庫時間',back:'帰庫時間',car:'車両番号',weather:'天候',km:'全走行距離（km）'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=v=>'¥'+Number(v||0).toLocaleString('ja-JP'), mins=t=>t?+t.slice(0,2)*60 + +t.slice(3):0, span=(a,b)=>a&&b?(mins(b)-mins(a)+1440)%1440:0, duration=m=>Math.floor(m/60)+'時間'+m%60+'分';
+const localDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const uid=()=>globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2),row=t=>({id:uid(),t,p:{}}),fresh=()=>({rows:[row(0)]});
+let day=localDate(new Date()),data=fresh(),book={},owner='guest',filter=[true,true,true],active=null,ready=false;
+const nextDay=r=>!!(data.out&&r.start&&r.start<data.out);
+const time=r=>r.start?(mins(r.start)-mins(data.out)+1440)%1440:Infinity;
+const filled=r=>Object.keys(r.p).length||Object.entries(r).some(([k,v])=>!['id','t','p','offset'].includes(k)&&!!v);
+const ordered=()=>[...data.rows].sort((a,b)=>time(a)-time(b));
+function calc(){
+ let serial=[0,0,0],totals=[0,0,0],count=[0,0,0],pay=methods.map(()=>0),rest=0,errors=0;
+ let list=ordered().map(r=>{
+ let t=r.t,n=++serial[t],sum=totals[t]+=+r.fee||0,minutes=t===2?span(r.start,r.end):0;rest+=minutes;if(filled(r))count[t]++;
+ let paid=0,parts=Object.entries(r.p).map(([k,v])=>{pay[k]+=+v;paid+=+v;return methods[k]+' '+yen(v)});
+ let bad=!t&&paid!==Number(r.fee||0);if(bad)errors++;
+ return {r,name:types[t]+n,sum,minutes,bad,parts,paid}
+ });return {list,totals,count,pay,rest,errors}
+}
+function input(o,k,title,type='text'){
+ return '<input aria-label="'+title+'" autocomplete="off" data-k="'+k+'" type="'+(type==='yen'?'text':type)+'" '+(type==='yen'?'inputmode="numeric" class="money" maxlength="9" placeholder="0"':type==='number'?'min="0" step="0.1" inputmode="decimal"':'')+' value="'+esc(o[k])+'">'
+}
+function paint(){
+ $('date').value=day;$('weekday').textContent='日月火水木金土'[new Date(day+'T12:00').getDay()];
+ $('basic').innerHTML=Object.entries(meta).map(([k,v])=>'<label>'+v+(k==='weather'?'<select data-k="weather">'+['','晴れ','曇り','雨','雪','その他'].map(w=>'<option value="'+w+'" '+(w===data.weather?'selected':'')+'>'+(w||'選択')+'</option>').join('')+'</select>':input(data,k,v,['out','back'].includes(k)?'time':k==='km'?'number':'text'))+'</label>').join('');
+ draw()
+}
+function fitRoute(el){
+ if(!el.clientWidth)return;
+ el.style.height='auto';
+ const borders=el.offsetHeight-el.clientHeight;
+ el.style.height=(el.scrollHeight+borders+1)+'px';
+ el.scrollTop=0;
+}
+function fitRoutes(){ $('rows').querySelectorAll('textarea').forEach(fitRoute) }
+const routeObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
+ for(const {target,contentRect} of entries){
+  const width=String(contentRect.width);
+  if(target.dataset.width!==width){target.dataset.width=width;fitRoute(target)}
+ }
+}):null;
+window.addEventListener('resize',fitRoutes);
+window.addEventListener('pageshow',fitRoutes);
+if(document.fonts)document.fonts.ready.then(fitRoutes);
+function draw(){
+ routeObserver?.disconnect();
+ $('rows').innerHTML=calc().list.filter(({r})=>filter[r.t]).map(({r,name})=>{
+ let t=r.t,cell=(title,html,c='')=>'<td class="'+c+'" data-title="'+title+'">'+html+'</td>',field=(title,k,kind)=>cell(title,input(r,k,title,kind)),btn=(a,v)=>'<button data-action="'+a+'">'+v+'</button>';
+ const gap=n=>'<td class="skip" colspan="'+n+'"></td>';
+ const places=t===1?gap(2):field(t?'休憩場所':'乗車地','from')+(t?gap(1):field('降車地','to'));
+ const route=t===0?cell('経路','<textarea rows="1" data-k="route" aria-label="経路" autocomplete="off">\n'+esc(r.route)+'</textarea>','route'):t===2?cell('休憩時間','<b class="minutes"></b>'):gap(1);
+ return '<tr class="t'+esc(t)+'" data-id="'+esc(r.id)+'">'+cell('',name)+places+
+ field(t===1?'時刻':'開始','start','time')+(t===1?gap(1):field('終了','end','time'))+field('料金（円）','fee','yen')+route+cell('種類別累計','','total')+
+ (!t?cell('支払い',btn('pay','選択'))+cell('無線・三区・高速',btn('detail',[r.radio&&'無線',r.area&&'三区',r.high&&'高速'].filter(Boolean).join('・')||'詳細')):gap(2))+cell('',btn('remove','削除'))+'</tr>'
+ }).join('')||'<tr><td colspan="11">表示する記録がありません</td></tr>';refresh();
+ fitRoutes();
+ if(routeObserver)$('rows').querySelectorAll('textarea').forEach(el=>routeObserver.observe(el))
+}
+function refresh(){
+ const {list,totals,count,pay,rest,errors}=calc();
+ const end=(mins(data.out)+1439)%1440;
+ const last=[Math.floor(end/60),end%60].map(n=>String(n).padStart(2,'0')).join(':');
+ $('range').textContent=data.out?'表示順　'+data.out+' 〜 '+(end<mins(data.out)?'翌日 ':'')+last:'出庫時間を入力すると、出庫から24時間の順に並びます。';
+ $('stats').innerHTML=types.map((v,i)=>'<div class="stat t'+i+'"><span>'+count[i]+'回</span>'+v+'<b>'+yen(totals[i])+'</b></div>').join('');
+ $('times').textContent='拘束 '+(data.out&&data.back?duration(span(data.out,data.back)):'—')+'　休憩 '+duration(rest);
+ $('payments').innerHTML=methods.map((m,i)=>'<div>'+m+'<b>'+yen(pay[i])+'</b></div>').join('');
+ $('warn').textContent=$('notice').textContent=errors?'支払い内訳と料金が一致しない営業が'+errors+'件あります。':'';
+ let byId=new Map(list.map(x=>[x.r.id,x]));
+ for(let el of $('rows').querySelectorAll('tr[data-id]')){
+ let {r,sum,minutes,bad,parts,name}=byId.get(el.dataset.id);
+ el.querySelector('.total').textContent=yen(sum);
+ el.cells[0].textContent=name;
+ if(!r.t){let b=el.querySelector('[data-action=pay]');b.textContent=(bad?'⚠ ':'')+(parts.length>1?parts.length+'種類':methods[Object.keys(r.p)[0]]||'選択');b.classList.toggle('bad',bad)}
+ if(r.t===2)el.querySelector('.minutes').textContent=r.start&&r.end?minutes+'分':'—'
+ }
+}
+function sortRows(){
+ let nodes=[...$('rows').querySelectorAll('tr[data-id]')],order=ordered().filter(r=>filter[r.t]);
+ if(nodes.some((n,i)=>n.dataset.id!==order[i]?.id))for(let r of order){let el=nodes.find(n=>n.dataset.id===r.id);if(el)$('rows').append(el)}
+ refresh()
+}
+function update(e){
+ let el=e.target,k=el.dataset.k;if(!k)return;
+ if(k==='route')fitRoute(el);
+ let tr=el.closest('tr'),o=tr?data.rows.find(r=>r.id===tr.dataset.id):el.closest('dialog')?active:data;
+ if(!o)return;
+ if(el.classList.contains('money'))el.value=el.value.normalize('NFKC').replace(/\D/g,'');
+ if(k==='km'&&+el.value<0)el.value='';
+ if(k.startsWith('p-'))o.p[k.slice(2)]=el.value;
+ else o[k]=el.type==='checkbox'?el.checked:el.value;
+ if(k==='fee'&&Object.keys(o.p).length===1)o.p[Object.keys(o.p)[0]]=o.fee||'';
+ if(k==='high')$('highFields').hidden=!o.high;
+ persist();refresh();if($('balance'))balance()
+}
+document.addEventListener('input',update);
+document.addEventListener('focusout',e=>{if(['start','out'].includes(e.target.dataset.k))setTimeout(sortRows,120)});
+document.addEventListener('change',e=>{if(e.target.dataset.k){update(e);if(['start','out'].includes(e.target.dataset.k)&&document.activeElement!==e.target)sortRows()}});
+function dialog(title,html){
+ $('title').textContent=title;$('fields').innerHTML=html;$('modal').showModal()
+}
+$('done').onclick=()=>$('modal').close();
+$('modal').onclose=()=>{active=null;$('fields').innerHTML='';draw()};
+function choices(title,labels,fn){
+ dialog(title,labels.map(v=>'<button>'+esc(v)+'</button>').join(''));
+ [...$('fields').children].forEach((b,i)=>b.onclick=()=>{$('modal').close();fn(i)})
+}
+function balance(){
+ let sum=Object.values(active.p).reduce((s,v)=>s+Number(v),0),diff=Number(active.fee||0)-sum;
+ $('balance').textContent='内訳 '+yen(sum)+(diff?'　'+yen(Math.abs(diff))+(diff>0?' 不足':' 超過'):'　✓ 一致');$('balance').className=diff?'bad':''
+}
+function payment(r){
+ dialog('支払い　料金 '+yen(r.fee),methods.map((m,i)=>'<label class="pay"><span><input type="checkbox" '+(i in r.p?'checked':'')+'>'+m+'</span><span></span></label>').join('')+'<p id="balance"></p>');
+ function render(){
+ let keys=Object.keys(r.p);
+ $('fields').querySelectorAll('.pay').forEach((label,i)=>{
+ label.lastChild.innerHTML=i in r.p?input({['p-'+i]:r.p[i]},'p-'+i,methods[i]+'金額','yen'):'';
+ if(keys.length===1&&i in r.p)label.lastChild.firstChild.readOnly=true;
+ label.querySelector('input').onchange=e=>{
+ if(e.target.checked)r.p[i]='';else delete r.p[i];
+ if(Object.keys(r.p).length===1)r.p[Object.keys(r.p)[0]]=r.fee||'';
+ render();persist();refresh()
+ }
+ });balance()
+ }render()
+}
+$('rows').onclick=e=>{
+ let a=e.target.dataset.action;if(!a)return;
+ let r=active=data.rows.find(x=>x.id===e.target.closest('tr').dataset.id),name=calc().list.find(x=>x.r===r).name;
+ if(a==='pay')payment(r);
+ if(a==='remove'&&confirm(name+' を削除しますか？')){data.rows=data.rows.filter(x=>x!==r);persist();draw()}
+
+ if(a==='detail')dialog(name+' の詳細',[['radio','無線'],['area','三区'],['high','高速道路利用']].map(([k,v])=>'<label><input type="checkbox" data-k="'+k+'" '+(r[k]?'checked':'')+'>'+v+'</label>').join('')+'<div id="highFields" '+(r.high?'':'hidden')+'>'+['入口IC','経由JCT','出口IC'].map((v,i)=>'<label>'+v+input(r,'ic'+i,v)+'</label>').join('')+'</div>')
+};
+function filters(){
+ $('filters').innerHTML='条件 '+types.map((v,i)=>'<label class="t'+i+'"><input type="checkbox" '+(filter[i]?'checked':'')+'>'+v+'</label>').join('');
+ $('filters').querySelectorAll('input').forEach((el,i)=>el.onchange=()=>{filter[i]=el.checked;draw()})
+}
+$('plus').onclick=()=>choices('記録を追加',types,t=>{data.rows.push(row(t));filter[t]=true;filters();persist();draw();setTimeout(()=>$('plus').scrollIntoView({block:'nearest'}),30)});
+function go(d){if(!d)return;day=d;data=book[d]?.report||fresh();filter=[true,true,true];filters();paint();window.scrollTo(0,0)}
+$('date').onchange=e=>go(e.target.value||day);
+$('today').onclick=()=>go(localDate(new Date()));
+for(let [k,n] of [['prev',-1],['next',1]])$(k).onclick=()=>{let d=new Date(day+'T12:00');d.setDate(d.getDate()+n);go(localDate(d))};
+const dates=b=>Object.keys(b).filter(d=>b[d].report).sort().reverse();
+$('historyBtn').onclick=()=>{let a=dates(book);choices(a.length?'保存した日報':'保存した日報はありません',a.map(d=>d+'　'+yen(book[d].report.rows.reduce((s,r)=>s+(r.t?0:Number(r.fee||0)),0))),i=>go(a[i]))};
+$('erase').onclick=()=>{if(confirm(day+' の日報全体を削除しますか？')){persist(null);go(day)}};
+function theme(dark){document.documentElement.classList.toggle('dark',dark);$('theme').textContent=dark?'☀':'☾';$('theme').title=dark?'ライトモードへ':'ダークモードへ'}
+$('theme').onclick=()=>{theme(!document.documentElement.classList.contains('dark'));try{localStorage.setItem('taxi.theme',document.documentElement.className)}catch{}};
+try{theme((localStorage.getItem('taxi.theme')??(matchMedia('(prefers-color-scheme: dark)').matches?'dark':''))==='dark')}catch{}
+function output(){
+ let c=calc(),head=['回数','乗車地・場所','降車地','開始・時刻','終了','料金','経路','累計','休憩分','無線','三区','高速','入口IC','経由JCT','出口IC',...methods,'支払確認'];
+ let rows=c.list.filter(x=>filled(x.r)).map(({r,name,sum,minutes,bad})=>[name,r.from,r.to,(nextDay(r)?'翌 ':'')+(r.start||''),r.end&&r.end<r.start||nextDay(r)&&r.end?'翌 '+r.end:r.end,r.fee,r.route,sum,r.t===2?minutes:'',r.radio?'○':'',r.area?'○':'',r.high?'○':'',...[0,1,2].map(i=>r.high?r['ic'+i]:''),...methods.map((_,i)=>r.p[i]),bad?'不一致':'']);
+ let info=['出庫日',...Object.values(meta),'拘束','休憩合計'],values=[day,...Object.keys(meta).map(k=>data[k]),data.out&&data.back?duration(span(data.out,data.back)):'',duration(c.rest)];
+ return {c,head,rows,info,values}
+}
+$('csv').onclick=()=>{
+ let {c,head,rows,info,values}=output(),lines=[info,values,[],head,...rows,[],['種類','回数','合計'],...types.map((v,i)=>[v,c.count[i],c.totals[i]]),[],methods,c.pay];
+ let csv=lines.map(line=>line.map(v=>'"'+String(v??'').replace(/^(?=\s*[=+@-])/,"'").replaceAll('"','""')+'"').join(',')).join('\r\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='営業日報_'+day+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+function printable(){
+ let {c,rows,info,values}=output(),line=(a,tag='td')=>'<tr>'+a.map(v=>'<'+tag+'>'+esc(v)+'</'+tag+'>').join('')+'</tr>';
+ $('print').innerHTML='<h1>タクシー営業日報　'+day+'（'+$('weekday').textContent+'）</h1><p>'+info.slice(1).map((v,i)=>v+' '+esc(values[i+1])).join('　')+'</p><p>'+types.map((v,i)=>v+' '+c.count[i]+'回 '+yen(c.totals[i])).join('　')+'</p><table><thead>'+line(['回数','乗車地／場所','降車地','開始・時刻','終了','料金','経路・高速','累計','支払い／休憩','無線・三区'],'th')+'</thead><tbody>'+rows.map(a=>line([a[0],a[1],a[2],a[3],a[4],yen(a[5]),[a[6],a[11]&&'高速',...a.slice(12,15)].filter(Boolean).join(' → '),yen(a[7]),a[8]!==''?a[8]+'分':methods.map((m,i)=>a[15+i]!=null?m+yen(a[15+i]):'').filter(Boolean).join(' ')+' '+a.at(-1),[a[9]&&'無線',a[10]&&'三区'].filter(Boolean).join(' ')])).join('')+'</tbody></table><p>'+methods.map((m,i)=>m+' '+yen(c.pay[i])).join('　')+'</p>'
+}
+// 日報画像は端末内で作成。行の高さは折り返した後の行数で決める。
+function reportSheets(){
+ const {c,rows}=output(),date=day,weekday=$('weekday').textContent;
+ const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
+ if(!g)throw Error('canvas');
+ const navy='#152f4d',ink='#122842',muted='#455f78',rule='#aabaca',accent=['#164f93','#8c500b','#006651'];
+ const font=(size=28,bold=false)=>{g.font=(bold?'700 ':'400 ')+size+'px "Hiragino Sans","Yu Gothic",system-ui,sans-serif'};
+ const segment=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja',{granularity:'grapheme'}):null;
+ function wrap(value,width,size=28,bold=false){
+  font(size,bold);const lines=[];
+  for(const para of String(value??'').split(/\r\n?|\n/)){
+   let line='';
+   for(const item of segment?segment.segment(para):para){
+    const char=segment?item.segment:item;
+    if(line&&g.measureText(line+char).width>width){lines.push(line);line=''}
+    line+=char
+   }
+   lines.push(line)
+  }return lines
+ }
+ const widths=[136,190,190,134,210,348,208],titles=['回数','乗車地・場所','降車地','開始／終了','料金／累計','経路','支払い・休憩'];
+ const car=wrap(data.car||'—',500,26,true),km=wrap(data.km?data.km+' km':'—',340,26,true);
+ const infoH=30+34*Math.max(car.length,km.length),tableY=278+infoH;
+ const payLines=methods.map((m,i)=>wrap(m+'  '+yen(c.pay[i]),450,25,true));
+ const payHeights=[0,3,6].map(i=>Math.max(...payLines.slice(i,i+3).map(a=>a.length))*33+14);
+ const foot=110+payHeights.reduce((a,b)=>a+b,0);
+ const budget=Math.max(330,2350-tableY-foot-62);
+ const pages=[[]];let used=0;
+ function newPage(){pages.push([]);used=0}
+ for(const a of rows){
+  const type=types.findIndex(t=>a[0].startsWith(t)),flags=[a[9]&&'無線',a[10]&&'三区'].filter(Boolean);
+  let path=[a[6],a[11]&&'高速　'+['入口','経由','出口'].map((v,i)=>a[12+i]?v+' '+a[12+i]:'').filter(Boolean).join(' → ')].filter(Boolean);
+  const payments=methods.flatMap((m,i)=>a[i+15]!=null?[m+' '+yen(a[i+15])]:[]);
+  if(a.at(-1))payments.push('金額不一致');
+  const fields=[[a[0],...flags], [a[1]], [a[2]], [a[3],a[4]].filter(Boolean), [a[5]==null||a[5]===''?'—':yen(a[5]),yen(a[7])],path,type===2?[a[3]&&a[4]?a[8]+'分':'—']:payments];
+  let cols=fields.map((parts,i)=>parts.flatMap((v,j)=>wrap(v,widths[i]-20,i===6||i===0&&j?24:i===3?25:28,(i===0||i===4)&&!j)));
+  const count=()=>Math.max(1,...cols.map(col=>col.length));
+  let continuation=false;
+  do{
+   const needed=Math.max(2,count())*37+28;
+   if(used&&needed>budget-used&&(needed<=budget||budget-used<250))newPage();
+   const cap=Math.floor((budget-used-28)/37);
+   const cells=cols.map(col=>col.splice(0,cap));
+   if(continuation)cells[0]=[a[0],'続き'];
+   const h=28+37*Math.max(2,...cells.map(col=>col.length));
+   pages.at(-1).push({cells,h,type,continuation});used+=h;continuation=true
+  }while(cols.some(col=>col.length))
+ }
+ // 最終ページが数行だけになったら、直前のページと高さをそろえる。
+ if(pages.length>1){
+  const last=pages.at(-1),prev=pages.at(-2),height=a=>a.reduce((v,r)=>v+r.h,0);
+  while(prev.length>1&&height(prev)-height(last)>prev.at(-1).h*2)last.unshift(prev.pop())
+ }
+ function box(x,y,w,h,color,border=false){
+  g.fillStyle=color;g.fillRect(x,y,w,h);
+  if(border){g.strokeStyle=rule;g.lineWidth=1.5;g.strokeRect(x,y,w,h)}
+ }
+ function label(str,x,y,size=28,bold=false,color=ink,align='left'){
+  font(size,bold);g.textBaseline='middle';g.textAlign=align;g.fillStyle=color;g.fillText(str,x,y)
+ }
+ function draw(index){
+  const page=pages[index],body=page.reduce((v,r)=>v+r.h,0)||102;
+  canvas.width=1500;canvas.height=tableY+62+body+foot;
+  box(0,0,1500,canvas.height,'#fff');box(42,36,12,49,'#efb724');
+  label('タクシー営業日報',74,61,44,true,navy);
+  label(date.replaceAll('-',' / ')+'（'+weekday+'）',750,61,34,true,navy,'center');
+  label((index+1)+' / '+pages.length+' 枚',1458,61,28,true,muted,'right');
+  box(42,110,1416,infoH,'#f3f6fa',true);
+  label('車両番号',60,141,24,false,muted);car.forEach((v,i)=>label(v,187,141+i*34,26,true));
+  label('天候',715,141,24,false,muted);label(data.weather||'—',793,141,26,true);
+  label('走行距離',959,141,24,false,muted);km.forEach((v,i)=>label(v,1090,141+i*34,26,true));
+  const y=110+infoH;
+  [['出庫',data.out],['帰庫',data.back],['拘束',data.out&&data.back?duration(span(data.out,data.back)):'—'],['休憩',duration(c.rest)]].forEach(([k,v],i)=>{
+   const x=42+354*i;box(x,y,354,64,'white',true);label(k,x+18,y+32,24,false,muted);label(v||'—',x+107,y+32,26,true)
+  });
+  types.forEach((t,i)=>{
+   const x=42+472*i;box(x,y+64,472,86,['#eef5ff','#fff6e9','#e9f7f2'][i],true);
+   label(t+' '+c.count[i]+'回',x+16,y+107,25,true,accent[i]);label(yen(c.totals[i]),x+456,y+107,30,true,accent[i],'right')
+  });
+  let x=42,top=tableY;
+  box(42,top,1416,62,navy);
+  widths.forEach((w,i)=>{label(titles[i],x+w/2,top+31,24,true,'white','center');x+=w});top+=62;
+  if(!page.length){label('記録はありません',750,top+51,28,false,muted,'center');top+=102}
+  page.forEach(({cells,h,type,continuation},n)=>{
+   x=42;
+   cells.forEach((lines,i)=>{
+    const w=widths[i];box(x,top,w,h,i===0?['#eef5ff','#fff6e9','#e9f7f2'][type]:n%2?'#f7f9fc':'white',true);
+    lines.forEach((v,j)=>{
+     const align=i===0||i===3?'center':i===4?'right':'left';
+     const color=i===0?accent[type]:i===6&&v==='金額不一致'?'#b12f24':i===4&&j?muted:ink;
+     label(v,x+(align==='center'?w/2:align==='right'?w-10:10),top+33+37*j,i===6||i===0&&j?24:i===3?25:28,(i===0||i===4&&!continuation)&&!j,color,align)
+    });x+=w
+   });top+=h
+  });
+  label('支払い方法別合計（日報全体）',42,top+44,27,true,navy);
+  if(c.errors)label('内訳不一致 '+c.errors+'件',1458,top+44,25,true,'#b12f24','right');
+  top+=72;
+  payHeights.forEach((h,k)=>{
+   for(let i=0;i<3;i++){const left=42+472*i;box(left,top,472,h,'#f3f6fa',true);payLines[k*3+i].forEach((v,j)=>label(v,left+12,top+24+33*j,25,true))}
+   top+=h
+  });
+  return new Promise((ok,no)=>canvas.toBlob(blob=>blob?ok(blob):no(Error('PNG')),'image/png'))
+ }
+ return {draw,total:pages.length,date,release(){canvas.width=canvas.height=1}}
+}
+let shareSession=0;
+const shareURLs=[];
+function discardSheets(){
+ shareSession++;shareURLs.splice(0).forEach(url=>URL.revokeObjectURL(url));
+ $('sheetPreview').innerHTML='';$('sendSheets').onclick=null;$('saveSheets').onclick=null
+}
+$('imageDialog').onclose=discardSheets;
+$('closeSheets').onclick=()=>$('imageDialog').close();
+$('share').onclick=async()=>{
+ discardSheets();const token=shareSession,dialog=$('imageDialog'),note=$('sheetNote'),send=$('sendSheets');
+ const save=$('saveSheets');save.hidden=true;save.textContent='画像で保存';send.hidden=true;note.textContent='日報の画像を作成中…';dialog.showModal();dialog.scrollTop=0;
+ let report;
+ try{
+  report=reportSheets();const files=[];
+  for(let i=0;i<report.total;i++){
+   const blob=await report.draw(i);
+   if(token!==shareSession||!dialog.open)return;
+   const url=URL.createObjectURL(blob),name='営業日報_'+report.date+'_'+(i+1)+'.png';
+   shareURLs.push(url);
+   if(typeof File==='function')files.push(new File([blob],name,{type:'image/png'}));
+   const section=document.createElement('section');
+   section.innerHTML='<div class="flex"><b class="grow">'+(i+1)+' / '+report.total+' 枚</b><button class="zoom">拡大</button><a download="'+name+'" href="'+url+'">PNGを保存</a></div><div class="sheetView"><img alt="日報 '+(i+1)+'枚目" src="'+url+'"></div>';
+   const zoom=section.querySelector('.zoom'),view=section.querySelector('.sheetView');
+   zoom.onclick=()=>{zoom.textContent=view.classList.toggle('large')?'縮小':'拡大'};
+   $('sheetPreview').append(section)
+  }
+  const msg='日報全体・全'+report.total+'枚。乗降地や車両番号も含みます。';
+  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function supported(items){
+   try{return !!(items.length&&navigator.share&&navigator.canShare?.({files:items}))}catch{return false}
+  }
+  const all=files.length===report.total&&supported(files);
+  const links=Array.from($('sheetPreview').querySelectorAll('a[download]'));
+  const fallback=apple?'画像を長押しして写真に保存するか、「PNGを保存」でファイルに保存できます。':'各ページの「PNGを保存」も使えます。';
+  async function shareFiles(items){
+   try{await navigator.share({files:items});return true}
+   catch(e){if(e.name!=='AbortError'&&token===shareSession)note.textContent=fallback;return false}
+  }
+  if(all){
+   send.hidden=false;send.textContent=files.length+'枚を共有';
+   send.onclick=()=>shareFiles(files)
+  }
+  let index=0;
+  const photos=apple&&(all||supported(files.slice(0,1)));
+  const separate=report.total>1&&!(photos&&all);
+  function updateLabel(){
+   save.textContent=separate?(index+1)+'枚目を保存':report.total>1?'全画像を保存':'画像で保存'
+  }
+  updateLabel();save.hidden=false;
+  note.textContent=msg+(photos?'写真に残すには、保存ボタンを押して「画像を保存」を選んでください。':apple?fallback:'保存形式はPNGです。');
+  save.onclick=async()=>{
+   if(photos){
+    if(!await shareFiles(all?files:[files[index]])||token!==shareSession)return
+   }else links[index].click();
+   if(separate){index=(index+1)%report.total;updateLabel()}
+  };
+ }catch(e){if(token===shareSession)note.textContent='画像の作成に失敗しました。印刷・PDFも利用できます。'}
+ finally{report?.release()}
+};
+
+window.onbeforeprint=printable;$('pdf').onclick=()=>{printable();window.print()};
+const FB_CONFIG={apiKey:"AIzaSyCjVXOMhuDPB0U-p2_FG3sraPjFvP_AQVU",authDomain:"tokyo-75556.firebaseapp.com",projectId:"tokyo-75556",storageBucket:"tokyo-75556.firebasestorage.app",messagingSenderId:"143590278758",appId:"1:143590278758:web:3086b0b046376283b3cfa7"};
+const key=u=>'taxi.daily.v1.'+u;
+let db,auth,stop,collection,timer,session=0,busy=false,storageError=false,issue='',conflicts=new Map(),waiting=new Map();
+function read(u){try{return JSON.parse(localStorage.getItem(key(u))||'{}')}catch{storageError=true;return {}}}
+function cache(){try{if(!storageError)localStorage.setItem(key(owner),JSON.stringify(book))}catch{storageError=true}}
+function syncStatus(){
+ let pending=Object.values(book).filter(x=>x.dirty).length;
+ $('status').textContent=[storageError?'端末保存失敗・CSVを保存してください':'',issue,conflicts.size?'別端末の変更あり':waiting.size?'更新あり':owner==='guest'?'未ログイン・端末のみ':!ready?'接続待ち':pending?'未同期 '+pending+'日':'同期済み'].filter(Boolean).join(' / ');
+ $('status').classList.toggle('bad',!!(storageError||issue||conflicts.size));
+ $('retry').hidden=owner==='guest'||!(issue||conflicts.size||waiting.size||pending||!ready);
+ $('retry').textContent=conflicts.size?'競合を確認':waiting.size?'更新を表示':'再同期'
+}
+function persist(report=data,d=day){
+ let old=book[d];book[d]={report,base:old?.base||'',version:uid(),dirty:owner!=='guest'};
+ if(waiting.has(d)){conflicts.set(d,waiting.get(d));waiting.delete(d)}
+ cache();syncStatus();clearTimeout(timer);timer=setTimeout(flush,700)
+}
+function accept(d,remote){
+ let current=book[d];
+ if(current?.version===remote.version){current.base=remote.version;current.dirty=false;return}
+ if(current?.dirty){if(current.base!==remote.version)conflicts.set(d,remote);return}
+ if(d===day&&($('modal').open||document.activeElement.matches('input,textarea,select'))){waiting.set(d,remote);return}
+ waiting.delete(d);book[d]=remote;if(d===day){data=remote.report||fresh();paint()}
+}
+function decode(s){
+ let obj=s.data(),report=JSON.parse(obj.dataJson);
+ if(report!==null&&(!Array.isArray(report.rows)||report.rows.some(r=>![0,1,2].includes(r.t)||!r.p||Object.keys(r.p).some(k=>!/^\d$/.test(k)||+k>8))))throw Error();
+ return {report,base:obj.version,version:obj.version,dirty:false}
+}
+async function flush(){
+ if(!ready||busy||owner==='guest')return;
+ let token=session;busy=true;
+ try{
+ for(let d of Object.keys(book)){
+ if(token!==session)return;
+ let x=book[d];if(!x.dirty||conflicts.has(d))continue;
+ let ref=collection.doc(d),payload={version:x.version,dataJson:JSON.stringify(x.report),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ let collision=await db.runTransaction(async tx=>{
+ let snap=await tx.get(ref);if(token!==session)throw Error();
+ let v=snap.exists?snap.data().version:'';
+ if(v===x.version)return null;
+ if(v!==x.base)return snap.exists?decode(snap):{version:'',base:'',report:null};
+ tx.set(ref,payload);return null
+ });
+ if(token!==session)return;
+ if(collision)conflicts.set(d,collision);
+ else{let y=book[d];y.base=x.version;if(y.version===x.version)y.dirty=false;
+ if(conflicts.get(d)?.version===x.version)conflicts.delete(d)}
+ cache()
+ }
+ issue=''
+ }catch(e){if(token===session)issue='送信待ち '+(e.code||'通信エラー')}
+ finally{if(token===session){busy=false;syncStatus();if(!issue&&Object.keys(book).some(d=>book[d].dirty&&!conflicts.has(d)))setTimeout(flush,500)}}
+}
+function listen(){
+ stop?.();ready=false;issue='';syncStatus();let token=session;
+ stop=collection.onSnapshot({includeMetadataChanges:true},snap=>{
+ if(token!==session||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+ try{snap.forEach(doc=>{if(/^\d{4}-\d\d-\d\d$/.test(doc.id))accept(doc.id,decode(doc))});
+ ready=true;issue='';cache();syncStatus();flush()
+ }catch{issue='同期データの読み込み失敗';syncStatus()}
+ },e=>{if(token===session){ready=false;issue='同期エラー '+e.code;syncStatus()}})
+}
+$('retry').onclick=()=>{
+ let d=conflicts.keys().next().value;
+ if(d){let remote=conflicts.get(d);choices(d+'　残す日報を選択',['この端末の内容を使う','クラウドの内容を使う'],i=>{
+ if(!confirm('選ばなかった内容は上書きされます。続けますか？'))return;
+ conflicts.delete(d);if(i)book[d]=remote;else book[d].base=remote.version;cache();go(d);syncStatus();flush()
+ });return}
+ if(waiting.size){for(let [d,x] of waiting)book[d]=x;waiting.clear();cache();go(day);syncStatus();return}
+ listen()
+};
+function switchUser(u){
+ if(!u&&owner==='guest'&&auth){syncStatus();return}
+ session++;stop?.();clearTimeout(timer);waiting.clear();conflicts.clear();busy=ready=false;issue='';
+ if($('imageDialog').open)$('imageDialog').close();if($('modal').open)$('modal').close();
+ owner=u?.uid||'guest';book=read(owner);go(day);
+ $('account').textContent=u?.email||u?.displayName||'';$('login').textContent=u?'ログアウト':'Google ログイン';
+ $('import').hidden=!u||!dates(read('guest')).length;
+ if(u){collection=db.collection('taxiDailyReports').doc(owner).collection('days');listen()}else syncStatus()
+}
+$('import').onclick=()=>{
+ if(!ready)return alert('同期完了後に取り込んでください。');
+ let g=read('guest'),ds=dates(g).filter(d=>!book[d]?.report&&!book[d]?.dirty);
+ if(!ds.length)return alert('同じ日付の保存済み日報は上書きしません。新しい日報はありません。');
+ if(confirm($('account').textContent+' に端末の日報を '+ds.length+' 日分コピーしますか？ 同日分は除外し、端末にも残します。')){
+ ds.forEach(d=>persist(g[d].report,d));go(day);flush()
+ }
+};
+$('login').onclick=async()=>{
+ if(!auth)return alert('Googleログインは公開したページで使えます。ダウンロードしたファイルでの記録は公開ページに引き継がれません。');
+ try{if(auth.currentUser){await auth.signOut();return}
+ let p=new firebase.auth.GoogleAuthProvider();
+ try{await auth.signInWithPopup(p)}catch(e){if(e.code==='auth/popup-blocked')await auth.signInWithRedirect(p);else throw e}
+ }catch(e){issue='ログイン操作エラー '+e.code;syncStatus()}
+};
+window.addEventListener('online',()=>{if(owner!=='guest')listen()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(owner!=='guest'&&issue)listen()});
+switchUser(null);
+$('boot').hidden=true;fitRoutes();
+async function init(){
+ if(location.protocol==='file:'){$('login').textContent='ログイン案内';return}
+ try{
+ for(let name of ['app','auth','firestore'])await new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-'+name+'-compat.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+ let app=firebase.initializeApp(FB_CONFIG,'taxiDaily');auth=app.auth();db=app.firestore();
+ auth.onAuthStateChanged(switchUser);await auth.getRedirectResult()
+ }catch(e){issue='Google接続エラー '+(e.code||'');syncStatus()}
+}
+init();
+</script></body></html>
