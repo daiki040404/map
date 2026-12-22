@@ -157,6 +157,7 @@ table.bonus tr:last-child td { border-bottom: none; }
   <div class="card">
     <h2>この月度の出番入力</h2>
     <div class="rowhead"><div>日付</div><div>税引き後営収</div><div>区分</div><div class="h-pay">歩合の目安</div><div></div></div>
+    <div class="note" id="movedNote" style="display:none;margin-bottom:10px"><span id="movedTxt"></span> <button class="btn" id="movedBtn"></button></div>
     <div class="rows" id="rows"></div>
     <div class="actions">
       <button class="btn primary" id="addShotei">＋ 所定を追加</button>
@@ -335,6 +336,15 @@ table.bonus tr:last-child td { border-bottom: none; }
     document.getElementById("m_full").checked=mo.full!==false;
   }
 
+  var movedTo=null;
+  function hideMoved(){ movedTo=null; document.getElementById("movedNote").style.display="none"; }
+  function showMoved(ds){ // 日付が表示中の月度の外なら、どの月度に入ったかを知らせる
+    if(inGedo(ds,cur)){ hideMoved(); return; }
+    var p=parseD(ds), g=gedoOf(ds), rg=gedoRange(g); movedTo=g;
+    document.getElementById("movedTxt").textContent=p.m+"/"+p.d+" の出番は "+g.y+"年"+g.m+"月度（"+rg.startTxt+"〜"+rg.endTxt+"、"+g.m+"/"+payDay(g)+"払い）に入りました。";
+    document.getElementById("movedBtn").textContent=g.m+"月度を見る";
+    document.getElementById("movedNote").style.display="block";
+  }
   function renderRows(){
     var rows=document.getElementById("rows"); rows.innerHTML="";
     var list=state.entries.map(function(e,i){ return {e:e,i:i}; })
@@ -351,7 +361,9 @@ table.bonus tr:last-child td { border-bottom: none; }
                     '<div class="pay">'+ (isNum(e.amount)? yen(payOf(e)) : "—") +'</div>'+
                     '<button class="del" title="削除">×</button>';
       var dateI=div.querySelector('input[type=date]'), amtI=div.querySelector('input[type=number]'), typeI=div.querySelector('select');
-      dateI.addEventListener("change", function(){ state.entries[idx].date=dateI.value; save(); renderAll(); });
+      dateI.addEventListener("change", function(){ 
+        if(!dateI.value){ dateI.value=state.entries[idx].date; return; } // 空の日付にすると行が見えなくなるため戻す
+        state.entries[idx].date=dateI.value; save(); renderAll(); showMoved(dateI.value); });
       amtI.addEventListener("input", function(){ state.entries[idx].amount = amtI.value===""?"":parseFloat(amtI.value); save(); renderResults(); div.querySelector(".pay").textContent = isNum(state.entries[idx].amount)? yen(payOf(state.entries[idx])) : "—"; });
       typeI.addEventListener("change", function(){ state.entries[idx].type=typeI.value; save(); renderAll(); });
       div.querySelector(".del").addEventListener("click", function(){ state.entries.splice(idx,1); save(); renderAll(); });
@@ -416,7 +428,7 @@ table.bonus tr:last-child td { border-bottom: none; }
 
   function updateMonthLabel(){ var r=gedoRange(cur); document.getElementById("mLabel").textContent=cur.y+"年 "+cur.m+"月度"; document.getElementById("mRange").textContent=r.startTxt+"〜"+r.endTxt+"（"+cur.m+"/"+payDay(cur)+"払い）"; }
   function renderAll(){ updateMonthLabel(); renderMonthInputs(); renderRows(); renderResults(); }
-  function shiftMonth(delta){ var m=cur.m+delta, y=cur.y; while(m>12){m-=12;y++;} while(m<1){m+=12;y--;} cur={y:y,m:m}; renderAll(); }
+  function shiftMonth(delta){ var m=cur.m+delta, y=cur.y; while(m>12){m-=12;y++;} while(m<1){m+=12;y--;} cur={y:y,m:m}; hideMoved(); renderAll(); }
 
   // ---------- import / export ----------
   function doExport(){
@@ -512,7 +524,8 @@ table.bonus tr:last-child td { border-bottom: none; }
 
   document.getElementById("prevM").addEventListener("click", function(){ shiftMonth(-1); });
   document.getElementById("nextM").addEventListener("click", function(){ shiftMonth(1); });
-  document.getElementById("todayBtn").addEventListener("click", function(){ cur=gedoOfToday(); renderAll(); });
+  document.getElementById("todayBtn").addEventListener("click", function(){ cur=gedoOfToday(); hideMoved(); renderAll(); });
+  document.getElementById("movedBtn").addEventListener("click", function(){ if(movedTo) cur=movedTo; hideMoved(); renderAll(); });
   document.getElementById("addShotei").addEventListener("click", function(){ state.entries.push({date:defaultDateFor(cur), amount:"", type:"所定"}); save(); renderAll(); });
   document.getElementById("addKoshutsu").addEventListener("click", function(){ state.entries.push({date:defaultDateFor(cur), amount:"", type:"公出"}); save(); renderAll(); });
   document.getElementById("clearMonth").addEventListener("click", function(){
