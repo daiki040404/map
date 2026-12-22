@@ -83,6 +83,14 @@ table.bonus td.y, table.bonus th.y { text-align: left; }
 table.bonus tr:last-child td { border-bottom: none; }
 .miss { color:#b45309; font-size: 11px; }
 
+.settings + .settings { margin-top:12px; }
+.detail { width:100%; border-collapse:collapse; font-size:13px; margin-top:12px; }
+.detail td { padding:6px 4px; border-bottom:1px solid #eef0f2; }
+.detail td:last-child { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.detail tr.sum td { font-weight:700; }
+.detail .n { color:#9ca3af; font-size:11px; }
+.check { display:flex; align-items:center; gap:8px; font-size:13px; margin-top:12px; }
+
 .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
 .note { font-size: 12px; color: #6b7280; background: #f9fafb; border-radius: 8px; padding: 10px 12px; }
 .note b { color: #374151; }
@@ -102,7 +110,7 @@ table.bonus tr:last-child td { border-bottom: none; }
 <body>
 <div class="wrap">
   <h1>給与計算ツール</h1>
-  <p class="sub">毎出番の税引き後営収を入れると、<b>勤務ごとに給与が積み上がります</b>（所定×52%・公出×62%）。<span class="saved" id="savedNote"></span></p>
+  <p class="sub">毎出番の税引き後営収を入れると、<b>賃金規則（N型）どおりに総支給と目安の手取り</b>を計算します。<span class="saved" id="savedNote"></span></p>
 
   <div class="card">
     <div class="synchead">
@@ -124,9 +132,17 @@ table.bonus tr:last-child td { border-bottom: none; }
   <div class="card">
     <h2>設定（全月度に適用）</h2>
     <div class="settings">
-      <div class="field"><label>所定 賃率<span class="unit">%</span></label><input type="number" id="rateShotei" value="52" min="0" step="0.1"></div>
+      <div class="field"><label>補償給 賃率<span class="unit">%</span></label><input type="number" id="rateShotei" value="52" min="0" step="0.1"></div>
       <div class="field"><label>公出 賃率<span class="unit">%</span></label><input type="number" id="rateKoshutsu" value="62" min="0" step="0.1"></div>
+      <div class="field"><label>新人保障①<span class="unit">円（通勤費を除く）</span></label><input type="number" id="guarantee" placeholder="なし" min="0"></div>
+      <div class="field"><label>保障①の最後の月度</label><input type="month" id="guaranteeEnd"></div>
+      <div class="field"><label>新人保障②<span class="unit">円（①の後）</span></label><input type="number" id="guarantee2" placeholder="なし" min="0"></div>
+      <div class="field"><label>保障②の最後の月度</label><input type="month" id="guaranteeEnd2"></div>
+      <div class="field"><label>通勤交通費<span class="unit">円／月</span></label><input type="number" id="commute" placeholder="0" min="0"></div>
+      <div class="field"><label>本採用になった月度</label><input type="month" id="honsaiyo"></div>
+      <div class="field"><label>雇用保険料率<span class="unit">%</span></label><input type="number" id="empRate" value="0.5" min="0" step="0.05"></div>
     </div>
+    <p class="formula">新人保障は①の最後の月度まで①、その後は②の最後の月度まで②の額で計算（最後の月度が空欄ならずっと続く）。本採用の月度が空欄なら試採用（本給208,040円）で計算します。</p>
   </div>
 
   <div class="monthbar">
@@ -140,7 +156,7 @@ table.bonus tr:last-child td { border-bottom: none; }
 
   <div class="card">
     <h2>この月度の出番入力</h2>
-    <div class="rowhead"><div>日付</div><div>税引き後営収</div><div>区分</div><div class="h-pay">この勤務の給与</div><div></div></div>
+    <div class="rowhead"><div>日付</div><div>税引き後営収</div><div>区分</div><div class="h-pay">歩合の目安</div><div></div></div>
     <div class="rows" id="rows"></div>
     <div class="actions">
       <button class="btn primary" id="addShotei">＋ 所定を追加</button>
@@ -151,13 +167,29 @@ table.bonus tr:last-child td { border-bottom: none; }
   </div>
 
   <div class="card">
-    <h2>給与（この月度・積み上げ）</h2>
-    <div class="result-grid">
-      <div class="stat big"><div class="k">積み上がった給与</div><div class="v" id="salary">¥0</div><div class="breakdown" id="salaryBreak">所定分 ¥0 ＋ 公出分 ¥0</div></div>
-      <div class="stat"><div class="k">所定分（実営収×52%の合計）</div><div class="v" id="shoteiPay">¥0</div></div>
-      <div class="stat"><div class="k">公出分（実営収×62%の合計）</div><div class="v" id="koshutsuPay">¥0</div></div>
+    <h2>この月度の残業・控除（明細の数字）</h2>
+    <div class="settings">
+      <div class="field"><label>残業時間<span class="unit">h</span></label><input type="number" id="m_ot" placeholder="0" step="0.5"></div>
+      <div class="field"><label>深夜時間<span class="unit">h</span></label><input type="number" id="m_night" placeholder="0" step="0.5"></div>
+      <div class="field"><label>健康保険料<span class="unit">円</span></label><input type="number" id="m_kenpo"></div>
+      <div class="field"><label>厚生年金保険料<span class="unit">円</span></label><input type="number" id="m_nenkin"></div>
+      <div class="field"><label>住民税<span class="unit">円</span></label><input type="number" id="m_jumin"></div>
+      <div class="field"><label>その他の控除<span class="unit">円（納金差額など）</span></label><input type="number" id="m_otherDed" placeholder="0"></div>
+      <div class="field"><label>その他の支給<span class="unit">円（休暇手当など）</span></label><input type="number" id="m_otherPay" placeholder="0"></div>
     </div>
-    <p class="formula">給与 ＝ Σ(所定の実営収 × 所定賃率) ＋ Σ(公出の実営収 × 公出賃率)　／ 15日締め・25日払い。1件入れるごとに積み上がります。</p>
+    <label class="check"><input type="checkbox" id="m_full"> 満勤（欠勤なし。補償給の対象）</label>
+    <p class="formula">健保・厚年・住民税は、一度入れると次の月度からも同じ額を使います。変わった月度で入れ直してください。残業・深夜は、明細に「看做残・看做深」があればその時間を入れます。</p>
+  </div>
+
+  <div class="card">
+    <h2>給与（この月度）</h2>
+    <div class="result-grid">
+      <div class="stat big"><div class="k">総支給</div><div class="v" id="gross">—</div><div class="breakdown" id="grossNote"></div></div>
+      <div class="stat big"><div class="k">手取りの目安</div><div class="v" id="net">—</div><div class="breakdown" id="netNote"></div></div>
+    </div>
+    <p class="warn" id="insWarn" style="display:none">※ 健康保険料か厚生年金が未入力です。手取りが実際より多く出ています。</p>
+    <table class="detail" id="detail"></table>
+    <p class="formula">歩合給＝（所定営収 − 402,000）× 歩率 − 第二足切 × 乗務数。補償給＝所定営収 × 52% −（本給＋歩合給＋残業＋深夜）。どちらもマイナスなら0円。所得税は扶養0人・甲欄の概算です。</p>
   </div>
 
   <div class="card">
@@ -177,16 +209,18 @@ table.bonus tr:last-child td { border-bottom: none; }
   </div>
 
   <div class="card">
-    <div class="note"><b>締め・支払い</b><br>給与は <b>15日締めの25日払い</b>。1ヶ月度＝<b>16日〜翌15日</b>（例：7月度＝6/16〜7/15、7/25払い）。15日の出番はその月度に含まれます。</div>
+    <div class="note"><b>締め・支払い</b><br><b>16日〜翌15日</b>を1ヶ月度として25日払い（土日祝なら直前の平日）。ただし <b>1月度＝12/16〜1/14、2月度＝1/15〜2/13、3月度＝2/14〜3/15</b> です。</div>
   </div>
 </div>
 
 <script>
 (function(){
   var STORE = "kyuyoCalc.v2";
-  var settingsIds = ["rateShotei","rateKoshutsu"];
+  var settingsIds = ["rateShotei","rateKoshutsu","guarantee","guaranteeEnd","guarantee2","guaranteeEnd2","commute","honsaiyo","empRate"];
+  var monthIds = ["ot","night","kenpo","nenkin","jumin","otherDed","otherPay"];
+  var INHERIT = {kenpo:1,nenkin:1,jumin:1}; // 前の月度の値を引き継ぐ項目
   var DEDUCT = 350000; // 賞与積立の月度控除額
-  var state = { settings:{rateShotei:52,rateKoshutsu:62}, entries:[] };
+  var state = { settings:{rateShotei:52,rateKoshutsu:62}, entries:[], months:{} };
   var cur; // {y,m} current 月度
 
   function yen(n){ if(!isFinite(n)) n=0; return "¥"+Math.round(n).toLocaleString("ja-JP"); }
@@ -194,10 +228,12 @@ table.bonus tr:last-child td { border-bottom: none; }
   function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
   function parseD(s){ var p=(s||"").split("-"); return {y:+p[0], m:+p[1], d:+p[2]}; }
 
-  function gedoOf(dateStr){ var p=parseD(dateStr); var y=p.y,m=p.m; if(p.d>=16){ m+=1; if(m>12){m=1;y+=1;} } return {y:y,m:m}; }
+  function endDay(m){ return m===1?14:(m===2?13:15); } // 締め日（1月度は1/14、2月度は2/13）
+  function gedoOf(dateStr){ var p=parseD(dateStr); var y=p.y,m=p.m; if(p.d>endDay(m)){ m+=1; if(m>12){m=1;y+=1;} } return {y:y,m:m}; }
   function gedoOfToday(){ return gedoOf(todayStr()); }
   function gkey(g){ return g.y*100+g.m; }
-  function gedoRange(g){ var sy=g.y, sm=g.m-1; if(sm<1){ sm=12; sy-=1; } return { start: sy+"-"+pad(sm)+"-16", end: g.y+"-"+pad(g.m)+"-15", startTxt: sm+"/16", endTxt: g.m+"/15" }; }
+  function gedoRange(g){ var sy=g.y, sm=g.m-1; if(sm<1){ sm=12; sy-=1; } var sd=endDay(sm)+1, ed=endDay(g.m); return { start: sy+"-"+pad(sm)+"-"+pad(sd), end: g.y+"-"+pad(g.m)+"-"+pad(ed), startTxt: sm+"/"+sd, endTxt: g.m+"/"+ed }; }
+  function payDay(g){ var d=new Date(g.y,g.m-1,25); function off(){ var w=d.getDay(), k=(d.getMonth()+1)*100+d.getDate(); return w===0||w===6||k===223||k===1123||k===923; } while(off()) d.setDate(d.getDate()-1); return d.getDate(); }
   function inGedo(dateStr, g){ var a=gedoOf(dateStr); return a.y===g.y && a.m===g.m; }
   function defaultDateFor(g){ var t=todayStr(); return inGedo(t,g)?t:gedoRange(g).end; }
   function isNum(v){ return v!==""&&v!=null&&!isNaN(parseFloat(v)); }
@@ -205,6 +241,8 @@ table.bonus tr:last-child td { border-bottom: none; }
   function normalize(){
     if(!state.settings) state.settings={};
     if(!Array.isArray(state.entries)) state.entries=[];
+    if(!state.months||typeof state.months!=="object") state.months={};
+    if(state.settings.empRate==null) state.settings.empRate=0.5;
     state.entries.forEach(function(e){ if(e.type!=="公出") e.type="所定"; });
     if(state.settings.rateShotei==null) state.settings.rateShotei=52;
     if(state.settings.rateKoshutsu==null) state.settings.rateKoshutsu=62;
@@ -220,7 +258,8 @@ table.bonus tr:last-child td { border-bottom: none; }
   }
 
   function num(id){ var v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
-  function syncSettingsFromInputs(){ state.settings={ rateShotei:num("rateShotei"), rateKoshutsu:num("rateKoshutsu") }; }
+  function syncSettingsFromInputs(){ settingsIds.forEach(function(id){ state.settings[id]=/^rate|^empRate/.test(id)? num(id) : document.getElementById(id).value; }); }
+  function fillSettings(){ settingsIds.forEach(function(id){ document.getElementById(id).value = state.settings[id]==null?"":state.settings[id]; }); }
 
   function rateOf(type){ return (type==="公出"? state.settings.rateKoshutsu : state.settings.rateShotei)/100; }
   function payOf(e){ return isNum(e.amount)? parseFloat(e.amount)*rateOf(e.type) : 0; }
@@ -234,6 +273,66 @@ table.bonus tr:last-child td { border-bottom: none; }
     });
     var sSum=sVals.reduce(function(a,b){return a+b;},0);
     return { shoteiAvg:sVals.length?sSum/sVals.length:0, shoteiCount:sVals.length, shoteiSum:sSum, koshutsuSum:kSum, koshutsuCount:kCount };
+  }
+
+  // ---------- 賃金規則（N型 2026/5/16改定） ----------
+  var HOURS=170.5, ASHIKIRI=402000;
+  function v(x){ var n=parseFloat(x); return isNaN(n)?0:n; }
+  function ymKey(s){ var p=(s||"").split("-"); return p.length===2? (+p[0])*100+(+p[1]) : null; }
+  function monthVal(g,id){ // 引き継ぎ項目は、入力のある直近の月度から取る
+    var k=gkey(g), own=(state.months[k]||{})[id];
+    if(isNum(own)||!INHERIT[id]) return isNum(own)?parseFloat(own):null;
+    var ks=Object.keys(state.months).map(Number).filter(function(x){ return x<k && isNum(state.months[x][id]); });
+    return ks.length? parseFloat(state.months[Math.max.apply(null,ks)][id]) : null;
+  }
+  function rank(avg){ return avg<50001?[0.4675,3710]:avg<60001?[0.4645,4043]:avg<70001?[0.4625,4658]:[0.4595,5345]; }
+  function incomeTax(a,y){ // 月額表甲欄・扶養0人（電算機計算の特例）。支払年で控除額が変わる
+    var min=y>=2027?57500:54167, basic=y>=2027?51667:48334;
+    var k = a<300000? Math.max(min,Math.ceil(a*0.3+6667)) : a<550000? Math.ceil(a*0.2+36667) : Math.min(162500,Math.ceil(a*0.1+91667));
+    var b=Math.max(0,a-k-basic);
+    var x = b<=162500? b*0.05105 : b<=275000? b*0.1021-8296 : b<=579166? b*0.2042-36374 : b*0.23483-54113;
+    return Math.round(x/10)*10;
+  }
+  function guaranteeOf(key){
+    var s=state.settings, e1=ymKey(s.guaranteeEnd), e2=ymKey(s.guaranteeEnd2);
+    if(v(s.guarantee)>0&&(!e1||key<=e1)) return v(s.guarantee);
+    return v(s.guarantee2)>0&&(!e2||key<=e2)? v(s.guarantee2) : 0;
+  }
+  function calc(g){
+    var s=state.settings, st=statsOf(g), n=st.shoteiCount, key=gkey(g), mo=state.months[key]||{}, full=mo.full!==false;
+    var c={st:st, has:n+st.koshutsuCount>0};
+    var hs=ymKey(s.honsaiyo), base=(hs&&key>=hs)?209040:208040;
+    var rk=rank(n?st.shoteiSum/n:0), ashi=(!full&&n<10)?40200*n:ASHIKIRI;
+    var ot=v(mo.ot), night=v(mo.night);
+    c.base=base; c.rate=rk[0];
+    c.buai=Math.max(0,Math.floor((st.shoteiSum-ashi)*rk[0]-rk[1]*n+1e-6));
+    var prem=c.buai/(HOURS+ot)*0.25;
+    c.ot=Math.round((base/HOURS*1.25+prem)*ot);
+    c.night=Math.round((base/HOURS*0.25+prem)*night);
+    c.hosho=full?Math.max(0,Math.floor(st.shoteiSum*s.rateShotei/100+1e-6)-(base+c.buai+c.ot+c.night)):0;
+    c.koshutsu=Math.floor(st.koshutsuSum*s.rateKoshutsu/100+1e-6);
+    c.other=v(mo.otherPay);
+    c.earned=base+c.buai+c.ot+c.night+c.hosho+c.koshutsu+c.other;
+    c.gAmt=guaranteeOf(key); c.gOn=c.gAmt>0;
+    c.shinjin=c.gOn?Math.max(0,c.gAmt-c.earned):0;
+    c.commute=v(s.commute);
+    c.gross=c.earned+c.shinjin+c.commute;
+    c.koyo=Math.ceil(c.gross*s.empRate/100-0.5-1e-6);
+    c.kenpo=monthVal(g,"kenpo"); c.nenkin=monthVal(g,"nenkin"); c.jumin=monthVal(g,"jumin")||0;
+    c.insMissing=c.kenpo===null||c.nenkin===null;
+    c.tax=incomeTax(c.gross-c.commute-c.koyo-(c.kenpo||0)-(c.nenkin||0), g.y);
+    c.otherDed=v(mo.otherDed);
+    c.ded=c.koyo+(c.kenpo||0)+(c.nenkin||0)+c.tax+c.jumin+c.otherDed;
+    c.net=c.gross-c.ded;
+    return c;
+  }
+  function renderMonthInputs(){
+    var mo=state.months[gkey(cur)]||{};
+    monthIds.forEach(function(id){
+      var el=document.getElementById("m_"+id); el.value=isNum(mo[id])?mo[id]:"";
+      if(INHERIT[id]){ var iv=monthVal(cur,id); el.placeholder=iv===null?(id==="jumin"?"0":"未入力"):String(iv); }
+    });
+    document.getElementById("m_full").checked=mo.full!==false;
   }
 
   function renderRows(){
@@ -261,17 +360,26 @@ table.bonus tr:last-child td { border-bottom: none; }
   }
 
   function renderResults(){
-    var s=state.settings, st=statsOf(cur);
-    var shoteiPay=st.shoteiSum*(s.rateShotei/100);
-    var koshutsuPay=st.koshutsuSum*(s.rateKoshutsu/100);
-    var salary=shoteiPay+koshutsuPay;
+    var c=calc(cur), st=c.st;
     var reserveBase=st.shoteiSum;
     var reserve=reserveOfSum(st.shoteiSum);
     document.getElementById("avgline").innerHTML="所定 "+st.shoteiCount+" 件（営収合計 "+yen(st.shoteiSum)+"）／ 公出 "+st.koshutsuCount+" 件（営収合計 "+yen(st.koshutsuSum)+"）";
-    document.getElementById("salary").textContent=yen(salary);
-    document.getElementById("salaryBreak").textContent="所定分 "+yen(shoteiPay)+" ＋ 公出分 "+yen(koshutsuPay);
-    document.getElementById("shoteiPay").textContent=yen(shoteiPay);
-    document.getElementById("koshutsuPay").textContent=yen(koshutsuPay);
+    var $=function(id){ return document.getElementById(id); };
+    $("gross").textContent=c.has?yen(c.gross):"—"; $("net").textContent=c.has?yen(c.net):"—";
+    $("insWarn").style.display=c.has&&c.insMissing?"block":"none";
+    if(!c.has){ $("grossNote").textContent="出番を入れると計算します"; $("netNote").textContent=""; $("detail").innerHTML=""; }
+    else {
+      var note="";
+      if(c.shinjin>0){
+        var need=Math.ceil((c.gAmt-c.koshutsu-c.other)/(state.settings.rateShotei/100))-st.shoteiSum;
+        note="新人保障（"+yen(c.gAmt)+"）が効いています。保障なしなら "+yen(c.gross-c.shinjin)+"。所定営収があと約"+yen(need)+"で保障を超えます";
+      } else if(c.gOn) note="新人保障の額を超えています";
+      $("grossNote").textContent=note;
+      $("netNote").textContent="総支給 "+yen(c.gross)+" − 控除 "+yen(c.ded);
+      var rows=[["本給",c.base],["歩合給 <span class='n'>歩率"+(c.rate*100).toFixed(2)+"%</span>",c.buai],["残業手当",c.ot],["深夜業手当",c.night],["補償給",c.hosho],["公出手当",c.koshutsu],["その他の支給",c.other],["新人保障",c.shinjin],["通勤交通費",c.commute],["総支給",c.gross,1],
+        ["雇用保険料",-c.koyo],["健康保険料",-(c.kenpo||0)],["厚生年金保険料",-(c.nenkin||0)],["所得税（概算）",-c.tax],["住民税",-c.jumin],["その他の控除",-c.otherDed],["手取りの目安",c.net,1]];
+      $("detail").innerHTML=rows.filter(function(x){ return x[2]||x[1]; }).map(function(x){ return "<tr"+(x[2]?" class='sum'":"")+"><td>"+x[0]+"</td><td>"+(x[1]<0?"−"+yen(-x[1]):yen(x[1]))+"</td></tr>"; }).join("");
+    }
     document.getElementById("reserve").textContent=yen(reserve);
     document.getElementById("reserveBase").textContent=yen(reserveBase);
     document.getElementById("reserveWarn").style.display=(reserveBase-350000<0)?"block":"none";
@@ -306,8 +414,8 @@ table.bonus tr:last-child td { border-bottom: none; }
     wrap.innerHTML=html;
   }
 
-  function updateMonthLabel(){ var r=gedoRange(cur); document.getElementById("mLabel").textContent=cur.y+"年 "+cur.m+"月度"; document.getElementById("mRange").textContent=r.startTxt+"〜"+r.endTxt+"（"+cur.m+"/25払い）"; }
-  function renderAll(){ updateMonthLabel(); renderRows(); renderResults(); }
+  function updateMonthLabel(){ var r=gedoRange(cur); document.getElementById("mLabel").textContent=cur.y+"年 "+cur.m+"月度"; document.getElementById("mRange").textContent=r.startTxt+"〜"+r.endTxt+"（"+cur.m+"/"+payDay(cur)+"払い）"; }
+  function renderAll(){ updateMonthLabel(); renderMonthInputs(); renderRows(); renderResults(); }
   function shiftMonth(delta){ var m=cur.m+delta, y=cur.y; while(m>12){m-=12;y++;} while(m<1){m+=12;y--;} cur={y:y,m:m}; renderAll(); }
 
   // ---------- import / export ----------
@@ -326,7 +434,7 @@ table.bonus tr:last-child td { border-bottom: none; }
         var s=JSON.parse(reader.result);
         if(!s.settings||!s.entries) throw new Error("形式が違います");
         state=s; normalize();
-        settingsIds.forEach(function(id){ if(state.settings[id]!=null) document.getElementById(id).value=state.settings[id]; });
+        fillSettings();
         save(); renderAll(); alert("読み込みました。");
       }catch(e){ alert("読み込めませんでした："+e.message); }
     };
@@ -379,7 +487,7 @@ table.bonus tr:last-child td { border-bottom: none; }
     try{
       if(remoteState && remoteState.settings && remoteState.entries){
         state=remoteState; normalize();
-        settingsIds.forEach(function(id){ if(state.settings[id]!=null) document.getElementById(id).value=state.settings[id]; });
+        fillSettings();
         try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
         renderAll();
       }
@@ -393,12 +501,14 @@ table.bonus tr:last-child td { border-bottom: none; }
   }
 
   // ---------- init ----------
-  load();
+  load(); fillSettings();
   settingsIds.forEach(function(id){
-    if(state.settings[id]!=null) document.getElementById(id).value=state.settings[id];
     document.getElementById(id).addEventListener("input", function(){ syncSettingsFromInputs(); save(); renderAll(); });
   });
   cur=gedoOfToday();
+  function monthState(){ var k=gkey(cur); return state.months[k]||(state.months[k]={}); }
+  monthIds.forEach(function(id){ var el=document.getElementById("m_"+id); el.addEventListener("input", function(){ monthState()[id]=el.value===""?"":parseFloat(el.value); save(); renderResults(); }); });
+  document.getElementById("m_full").addEventListener("change", function(){ monthState().full=this.checked; save(); renderResults(); });
 
   document.getElementById("prevM").addEventListener("click", function(){ shiftMonth(-1); });
   document.getElementById("nextM").addEventListener("click", function(){ shiftMonth(1); });
