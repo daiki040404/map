@@ -204,7 +204,7 @@ table.bonus tr:last-child td { border-bottom: none; }
       <div class="field"><label>保障①の最後の月度</label><input type="month" id="guaranteeEnd"></div>
       <div class="field"><label>新人保障②<span class="unit">円</span></label><input type="number" id="guarantee2" placeholder="なし" min="0"></div>
       <div class="field"><label>保障②の最後の月度</label><input type="month" id="guaranteeEnd2"></div>
-      <div class="field"><label>通勤交通費<span class="unit">円／月</span></label><input type="number" id="commute" placeholder="0" min="0"></div>
+      <div class="field"><label>通勤交通費<span class="unit">円／月</span></label><input type="number" id="commute" placeholder="6500" min="0"></div>
       <div class="field"><label>本採用になった月度</label><input type="month" id="honsaiyo"></div>
       <div class="field"><label>雇用保険料率<span class="unit">%</span></label><input type="number" id="empRate" value="0.5" min="0" step="0.05"></div>
     </div>
@@ -269,6 +269,7 @@ table.bonus tr:last-child td { border-bottom: none; }
     if(!Array.isArray(state.entries)) state.entries=[];
     if(!state.months||typeof state.months!=="object") state.months={};
     if(state.settings.empRate==null) state.settings.empRate=0.5;
+    if(!isNum(state.settings.commute)) state.settings.commute=6500; // 通勤交通費（未入力なら明細の額。0と入れれば0円）
     var lim=Date.now()-TRASH_MS;
     state.trash=(Array.isArray(state.trash)?state.trash:[]).filter(function(x){ return x&&x.e&&x.at>lim; });
     state.entries.forEach(function(e){ if(e.type!=="公出") e.type="所定"; if(e.date&&e.date<"2026-05-01") e.date="2027"+e.date.slice(4); /* 入社前の日付は年の選び間違い */ if(!e.date){ e.date=""; if(!e.g) e.g=gkey(gedoOfToday()); } });
