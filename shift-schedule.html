@@ -115,6 +115,18 @@
   .curflow{font-size:12px;color:var(--sub);margin-top:8px;}
   .curflow b{color:var(--ink);}
   .filebtn{display:inline-flex;align-items:center;cursor:pointer;}
+  .sharebtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;}
+  .sharebtn svg{width:17px;height:17px;flex:none;}
+  .share-ov{position:fixed;inset:0;z-index:1000;background:rgba(17,24,39,.6);display:none;align-items:center;justify-content:center;
+    padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));}
+  .share-ov.open{display:flex;}
+  .share-box{background:#fff;border-radius:16px;padding:14px;width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;}
+  .share-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800;margin-bottom:10px;}
+  .share-prev{flex:1 1 auto;min-height:0;overflow:auto;background:#eef0f4;border-radius:10px;padding:8px;text-align:center;}
+  .share-prev img{display:block;margin:0 auto;max-width:100%;max-height:62vh;border-radius:6px;-webkit-touch-callout:default;}
+  .share-act{display:flex;gap:8px;margin-top:12px;}
+  .share-act .btn{flex:1;padding:12px 10px;font-size:15px;}
+  .share-msg{font-size:12px;color:var(--sub);margin-top:9px;line-height:1.5;}
 </style>
 </head>
 <body>
@@ -190,6 +202,7 @@
   <div class="card">
     <div class="row">
       <div class="fld"><label>出庫時刻</label><input class="out" type="time" id="outTime" value="13:50"></div>
+      <button class="btn sharebtn" data-openshare style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>共有</button>
     </div>
     <div class="btnrow" style="margin-top:10px">
       <button class="btn work mini" id="addWork">＋ 営業</button>
@@ -213,12 +226,27 @@
   <div id="warn"></div>
   <div id="sched"></div>
 
-  <div class="card"><div class="summary" id="summary"></div></div>
+  <div class="card"><div class="summary" id="summary"></div>
+    <button class="btn sharebtn" data-openshare style="width:100%;margin-top:12px;padding:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>画像にして共有</button></div>
 
   <p class="foot">
     「開始を固定」を入れると、そのブロックがその時刻に始まり直前のブロックが自動で伸縮します（🔒表示）。<br>
     「実際の営業終了時刻」はずれ込み調整（右の×で空白に戻せます）。左上チェックでブロック完了。
   </p>
+</div>
+
+<!-- 画像で共有 -->
+<div class="share-ov" id="shareOv" role="dialog" aria-modal="true" aria-label="画像で共有">
+  <div class="share-box">
+    <div class="share-head"><span>画像で共有</span><button class="clearbtn" id="shareClose" aria-label="閉じる">×</button></div>
+    <div class="share-prev"><img id="shareImg" alt="営業時間と休憩時間の一覧"></div>
+    <div class="share-act">
+      <button class="btn" id="shareSend">共有・送信</button>
+      <button class="btn work" id="shareCopy">画像をコピー</button>
+      <button class="btn sec" id="shareSave">画像を保存</button>
+    </div>
+    <div class="share-msg" id="shareMsg" aria-live="polite"></div>
+  </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -700,6 +728,76 @@ $("#importJson").addEventListener("change",e=>{
     e.target.value="";
   };
   rd.readAsText(f);
+});
+
+/* 画像で共有（営業時間と休憩時間を1枚にまとめる。メモ・チェックリストは載せない） */
+const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let shareFile=null, shareUrl=null;
+function drawShareCanvas(){
+  const r=compute(); let w=0,b=0;
+  const items=r.rows.filter(x=>x.type!=="todo").map(x=>{
+    const brk=x.type==="break"; const no=brk?++b:++w;
+    return {brk, label:(brk?"休憩 ":"営業 ")+no, time:fmtClock(r.base,x.start)+" → "+fmtClock(r.base,x.start+x.dur), dur:fmtDur(x.dur), min:x.dur};
+  }).filter(x=>x.min>0);
+  const W=1080, P=48, IW=W-P*2, gap=12, rh=items.length>12?84:104;
+  const listY=P+262, sumY=listY+items.length*(rh+gap)+96+gap+16, H=sumY+150+P;
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
+  const FF='-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';
+  const box=(x,y,ww,h,rad,fill,line)=>{ g.beginPath(); g.moveTo(x+rad,y); g.arcTo(x+ww,y,x+ww,y+h,rad); g.arcTo(x+ww,y+h,x,y+h,rad); g.arcTo(x,y+h,x,y,rad); g.arcTo(x,y,x+ww,y,rad); g.closePath(); g.fillStyle=fill; g.fill(); if(line){ g.strokeStyle=line; g.lineWidth=2; g.stroke(); } };
+  const text=(s,x,y,size,color,align,maxW,weight)=>{ g.textAlign=align||"left"; g.textBaseline="middle"; g.fillStyle=color;
+    do{ g.font=(weight||800)+" "+size+"px "+FF; if(!maxW||g.measureText(s).width<=maxW) break; size-=2; }while(size>18);
+    if(maxW&&g.measureText(s).width>maxW){ let a=[...s]; while(a.length>1&&g.measureText(a.join("")+"…").width>maxW) a.pop(); s=a.join("")+"…"; }
+    g.fillText(s,x,y); };
+  g.fillStyle="#f5f6f8"; g.fillRect(0,0,W,H);
+  text("営業・休憩スケジュール",P,P+28,48,"#1f2430","left",IW);
+  const flow=state.currentId?[state.flowCat,state.flowName].filter(Boolean).join("／"):"";
+  text(flow||"営業時間と休憩時間",P,P+84,30,"#6b7280","left",IW,600);
+  const hw=(IW-16)/2;
+  [["出庫",fmtClock(r.base,0)],["帰庫",fmtClock(r.base,r.kikoElapsed)]].forEach((v,i)=>{ const x=P+i*(hw+16);
+    box(x,P+124,hw,110,20,"#111827"); text(v[0],x+28,P+179,32,"#cbd5e1","left"); text(v[1],x+hw-28,P+179,58,"#ffffff","right",hw-140); });
+  let y=listY;
+  items.forEach(it=>{ const col=it.brk?"#0f9d6b":"#2563eb"; const m=y+rh/2;
+    box(P,y,IW,rh,18,it.brk?"#e7f7f0":"#eaf1ff",it.brk?"#c7ecdd":"#cfe0ff");
+    box(P+20,m-27,148,54,27,col); text(it.label,P+94,m+1,30,"#ffffff","center",128);
+    text(it.time,P+196,m+1,48,"#1f2430","left",540);
+    text(it.dur,P+IW-24,m+1,36,col,"right",200); y+=rh+gap; });
+  box(P,y,IW,96,18,"#111827"); text("帰庫",P+94,y+49,32,"#ffffff","center"); text(fmtClock(r.base,r.kikoElapsed),P+196,y+49,48,"#ffffff","left");
+  const sw=(IW-32)/3;
+  [["合計 営業",r.workTotal,"#2563eb"],["合計 休憩",r.breakUsed,"#0f9d6b"],["拘束",r.kikoElapsed,"#1f2430"]].forEach((v,i)=>{ const x=P+i*(sw+16);
+    box(x,sumY,sw,150,18,"#ffffff","#e5e7eb"); text(v[0],x+24,sumY+44,28,"#6b7280","left",sw-48,700); text(fmtDur(v[1]),x+24,sumY+100,46,v[2],"left",sw-48); });
+  return c;
+}
+function canShareFile(f){ try{ return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})); }catch(e){ return false; } }
+function openShare(){
+  const c=drawShareCanvas();
+  c.toBlob(b=>{
+    if(!b){ alert("画像を作れませんでした。もう一度お試しください。"); return; }
+    shareFile=new File([b],"schedule_"+stamp()+".png",{type:"image/png"});
+    if(shareUrl) URL.revokeObjectURL(shareUrl); shareUrl=URL.createObjectURL(b); $("#shareImg").src=shareUrl;
+    const can=canShareFile(shareFile), copy=!!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem);
+    const merged=IS_IOS&&can; /* iPhoneは共有メニューの「画像を保存」で写真に入る */
+    $("#shareSend").textContent=merged?"共有・保存":"共有・送信";
+    $("#shareSend").style.display=can?"":"none"; $("#shareCopy").style.display=(!can&&copy)?"":"none"; $("#shareSave").style.display=merged?"none":"";
+    $("#shareMsg").textContent=merged?"写真に保存するときは、開いたメニューで「画像を保存」を選んでください。":(IS_IOS?"画像を長押しすると写真に保存できます。":"");
+    $("#shareOv").classList.add("open"); document.body.style.overflow="hidden";
+  },"image/png");
+}
+function closeShare(){ $("#shareOv").classList.remove("open"); document.body.style.overflow=""; }
+document.querySelectorAll("[data-openshare]").forEach(x=>x.addEventListener("click",openShare));
+$("#shareClose").addEventListener("click",closeShare);
+$("#shareOv").addEventListener("click",e=>{ if(e.target===e.currentTarget) closeShare(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#shareOv").classList.contains("open")) closeShare(); });
+$("#shareSend").addEventListener("click",async()=>{
+  try{ await navigator.share({files:[shareFile]}); }
+  catch(e){ if(e&&e.name==="AbortError") return; $("#shareSave").style.display=""; $("#shareMsg").textContent="共有を開けませんでした。「画像を保存」か、画像の長押しで保存できます。"; }
+});
+$("#shareCopy").addEventListener("click",async()=>{
+  try{ await navigator.clipboard.write([new ClipboardItem({"image/png":shareFile})]); $("#shareMsg").textContent="コピーしました。LINEやメールに貼り付けできます。"; }
+  catch(e){ $("#shareMsg").textContent="コピーできませんでした。「画像を保存」を使ってください。"; }
+});
+$("#shareSave").addEventListener("click",()=>{
+  const a=document.createElement("a"); a.href=shareUrl; a.download=shareFile.name; document.body.appendChild(a); a.click(); a.remove();
+  $("#shareMsg").textContent="保存しました（ダウンロードフォルダ）。";
 });
 
 /* 起動時 */
