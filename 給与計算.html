@@ -47,12 +47,14 @@ input:focus, select:focus { outline: none; border-color: #2563eb; box-shadow: 0 
 .row select.koshutsu { color:#b45309; font-weight:600; }
 .row .pay { font-size:13px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; color:#1d4ed8; }
 .row.koshutsu .pay { color:#b45309; }
-.row button.del { border: none; background: #f3f4f6; color: #9ca3af; border-radius: 8px; height: 38px; cursor: pointer; font-size: 16px; }
+.row > * { min-width:0; }
+.row button.del { border: none; padding:0; background: #fef2f2; color: #dc2626; border-radius: 8px; height: 38px; cursor: pointer; font-size: 16px; }
 .row button.del:hover { background: #fee2e2; color: #dc2626; }
 @media (max-width: 560px){
-  .rowhead { grid-template-columns: 1fr 86px 70px 30px; }
+  .rowhead { gap:6px; grid-template-columns: minmax(0,1fr) 80px 70px 36px; }
   .rowhead .h-pay { display:none; }
-  .row { grid-template-columns: 1fr 86px 70px 30px; grid-auto-rows:min-content; }
+  .row { gap:6px; grid-template-columns: minmax(0,1fr) 80px 70px 36px; grid-auto-rows:min-content; }
+  .row input[type=date] { font-size:13px; padding:8px 5px; letter-spacing:-.02em; }
   .row .pay { order:1; grid-column: 1 / -1; text-align:left; color:#6b7280; font-weight:600; }
   .row.koshutsu .pay { color:#b45309; }
 }
@@ -423,7 +425,7 @@ table.bonus tr:last-child td { border-bottom: none; }
       var e=o.e, idx=o.i;
       var div=document.createElement("div"); div.className="row"+(e.type==="公出"?" koshutsu":"")+(e.date?"":" nodate");
       div.innerHTML='<input type="date" value="'+ (e.date||"") +'" min="'+dr.start+'" max="'+dr.end+'">'+
-                    '<input type="number" inputmode="numeric" placeholder="税引き後営収" step="1" value="'+ (isNum(e.amount)?e.amount:"") +'">'+
+                    '<input type="number" inputmode="numeric" placeholder="営収" step="1" value="'+ (isNum(e.amount)?e.amount:"") +'">'+
                     '<select class="'+(e.type==="公出"?"koshutsu":"")+'"><option value="所定"'+(e.type!=="公出"?" selected":"")+'>所定</option><option value="公出"'+(e.type==="公出"?" selected":"")+'>公出</option></select>'+
                     '<div class="pay">'+ payText(e) +'</div>'+
                     '<button class="del" title="削除">×</button>';
