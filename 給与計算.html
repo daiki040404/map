@@ -200,15 +200,15 @@ table.bonus tr:last-child td { border-bottom: none; }
     <div class="settings">
       <div class="field"><label>補償給 賃率<span class="unit">%</span></label><input type="number" id="rateShotei" value="52" min="0" step="0.1"></div>
       <div class="field"><label>公出 賃率<span class="unit">%</span></label><input type="number" id="rateKoshutsu" value="62" min="0" step="0.1"></div>
-      <div class="field"><label>新人保障①<span class="unit">円</span></label><input type="number" id="guarantee" placeholder="なし" min="0"></div>
+      <div class="field"><label>新人保障①<span class="unit">円</span></label><input type="number" id="guarantee" placeholder="400000" min="0"></div>
       <div class="field"><label>保障①の最後の月度</label><input type="month" id="guaranteeEnd"></div>
-      <div class="field"><label>新人保障②<span class="unit">円</span></label><input type="number" id="guarantee2" placeholder="なし" min="0"></div>
+      <div class="field"><label>新人保障②<span class="unit">円</span></label><input type="number" id="guarantee2" placeholder="350000" min="0"></div>
       <div class="field"><label>保障②の最後の月度</label><input type="month" id="guaranteeEnd2"></div>
       <div class="field"><label>通勤交通費<span class="unit">円／月</span></label><input type="number" id="commute" placeholder="6500" min="0"></div>
       <div class="field"><label>本採用になった月度</label><input type="month" id="honsaiyo"></div>
       <div class="field"><label>雇用保険料率<span class="unit">%</span></label><input type="number" id="empRate" value="0.5" min="0" step="0.05"></div>
     </div>
-    <p class="formula">新人保障は①の最後の月度まで①、その後は②の最後の月度まで②の額で計算。本採用の月度が空欄なら試採用で計算します。</p>
+    <p class="formula">新人保障は①の最後の月度まで①、その後は②の最後の月度まで②の額で計算。保障なしにするときは0を入れます。本採用の月度が空欄なら試採用で計算します。</p>
   </div>
 
   <div class="card">
@@ -243,6 +243,7 @@ table.bonus tr:last-child td { border-bottom: none; }
   var settingsIds = ["rateShotei","rateKoshutsu","guarantee","guaranteeEnd","guarantee2","guaranteeEnd2","commute","honsaiyo","empRate"];
   var monthIds = ["ot","night","kenpo","nenkin","jumin","otherDed","otherPay"];
   var INHERIT = {kenpo:1,nenkin:1,jumin:1}; // 前の月度の値を引き継ぐ項目
+  var INS_DEFAULT = {kenpo:9730,nenkin:18300}; // どの月度にも入力がないときの額（2026年6〜9月の明細）
   var TRASH_MS = 7*86400000; // ゴミ箱に残す期間
   var DEDUCT = 350000; // 賞与積立の月度控除額
   var state = { settings:{rateShotei:52,rateKoshutsu:62}, entries:[], months:{}, trash:[] };
@@ -269,7 +270,9 @@ table.bonus tr:last-child td { border-bottom: none; }
     if(!Array.isArray(state.entries)) state.entries=[];
     if(!state.months||typeof state.months!=="object") state.months={};
     if(state.settings.empRate==null) state.settings.empRate=0.5;
-    if(!isNum(state.settings.commute)) state.settings.commute=6500; // 通勤交通費（未入力なら明細の額。0と入れれば0円）
+    // 未入力の項目は明細などの数字を使う（0と入れれば0円）
+    [["commute",6500],["guarantee",400000],["guarantee2",350000]].forEach(function(d){ if(!isNum(state.settings[d[0]])) state.settings[d[0]]=d[1]; });
+    [["guaranteeEnd","2026-10"],["guaranteeEnd2","2027-07"]].forEach(function(d){ if(!state.settings[d[0]]) state.settings[d[0]]=d[1]; });
     var lim=Date.now()-TRASH_MS;
     state.trash=(Array.isArray(state.trash)?state.trash:[]).filter(function(x){ return x&&x.e&&x.at>lim; });
     state.entries.forEach(function(e){ if(e.type!=="公出") e.type="所定"; if(e.date&&e.date<"2026-05-01") e.date="2027"+e.date.slice(4); /* 入社前の日付は年の選び間違い */ if(!e.date){ e.date=""; if(!e.g) e.g=gkey(gedoOfToday()); } });
@@ -353,7 +356,7 @@ table.bonus tr:last-child td { border-bottom: none; }
     var k=gkey(g), own=(state.months[k]||{})[id];
     if(isNum(own)||!INHERIT[id]) return isNum(own)?parseFloat(own):null;
     var ks=Object.keys(state.months).map(Number).filter(function(x){ return x<k && isNum(state.months[x][id]); });
-    return ks.length? parseFloat(state.months[Math.max.apply(null,ks)][id]) : null;
+    return ks.length? parseFloat(state.months[Math.max.apply(null,ks)][id]) : (INS_DEFAULT[id]==null?null:INS_DEFAULT[id]);
   }
   function rank(avg){ return avg<50001?[0.4675,3710]:avg<60001?[0.4645,4043]:avg<70001?[0.4625,4658]:[0.4595,5345]; }
   function incomeTax(a,y){ // 月額表甲欄・扶養0人（電算機計算の特例）。支払年で控除額が変わる
