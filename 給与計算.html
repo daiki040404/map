@@ -91,6 +91,15 @@ table.bonus tr:last-child td { border-bottom: none; }
 .detail .n { color:#9ca3af; font-size:11px; }
 .check { display:flex; align-items:center; gap:8px; font-size:13px; margin-top:12px; }
 
+.histbar { position:fixed; left:14px; bottom:calc(14px + env(safe-area-inset-bottom)); display:flex; gap:8px; z-index:10; }
+.histbar button { border:1px solid #d1d5db; background:#fff; color:#374151; border-radius:999px; padding:11px 16px; font-size:14px; font-weight:600; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.14); touch-action:manipulation; }
+.histbar button:disabled { color:#c3c8d0; cursor:default; box-shadow:none; }
+.wrap { padding-bottom:76px; }
+.trash { margin-top:14px; border-top:1px solid #eef0f2; padding-top:12px; font-size:13px; color:#374151; }
+.trash summary { cursor:pointer; padding:4px 0; }
+.trash .item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eef0f2; }
+.trash .item small { display:block; color:#9ca3af; }
+
 .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
 .note { font-size: 12px; color: #6b7280; background: #f9fafb; border-radius: 8px; padding: 10px 12px; }
 .note b { color: #374151; }
@@ -149,6 +158,10 @@ table.bonus tr:last-child td { border-bottom: none; }
       <button class="btn danger" id="clearMonth">この月度をクリア</button>
     </div>
     <p class="avgline" id="avgline">所定 0 件 ／ 公出 0 件</p>
+    <details class="trash">
+      <summary id="trashSum">ゴミ箱 0件</summary>
+      <div id="trashList"></div>
+    </details>
   </div>
 
   <div class="card">
@@ -214,14 +227,20 @@ table.bonus tr:last-child td { border-bottom: none; }
   </div>
 </div>
 
+<div class="histbar">
+  <button id="undoBtn" disabled>↶ 戻る</button>
+  <button id="redoBtn" disabled>進む ↷</button>
+</div>
+
 <script>
 (function(){
   var STORE = "kyuyoCalc.v2";
   var settingsIds = ["rateShotei","rateKoshutsu","guarantee","guaranteeEnd","guarantee2","guaranteeEnd2","commute","honsaiyo","empRate"];
   var monthIds = ["ot","night","kenpo","nenkin","jumin","otherDed","otherPay"];
   var INHERIT = {kenpo:1,nenkin:1,jumin:1}; // 前の月度の値を引き継ぐ項目
+  var TRASH_MS = 7*86400000; // ゴミ箱に残す期間
   var DEDUCT = 350000; // 賞与積立の月度控除額
-  var state = { settings:{rateShotei:52,rateKoshutsu:62}, entries:[], months:{} };
+  var state = { settings:{rateShotei:52,rateKoshutsu:62}, entries:[], months:{}, trash:[] };
   var cur; // {y,m} current 月度
 
   function yen(n){ if(!isFinite(n)) n=0; return "¥"+Math.round(n).toLocaleString("ja-JP"); }
@@ -244,14 +263,57 @@ table.bonus tr:last-child td { border-bottom: none; }
     if(!Array.isArray(state.entries)) state.entries=[];
     if(!state.months||typeof state.months!=="object") state.months={};
     if(state.settings.empRate==null) state.settings.empRate=0.5;
+    var lim=Date.now()-TRASH_MS;
+    state.trash=(Array.isArray(state.trash)?state.trash:[]).filter(function(x){ return x&&x.e&&x.at>lim; });
     state.entries.forEach(function(e){ if(e.type!=="公出") e.type="所定"; });
     if(state.settings.rateShotei==null) state.settings.rateShotei=52;
     if(state.settings.rateKoshutsu==null) state.settings.rateKoshutsu=62;
   }
   function load(){ try{ var s=JSON.parse(localStorage.getItem(STORE)); if(s&&s.settings&&s.entries){ state=s; } }catch(e){} normalize(); }
 
-  function save(){
+  // ---------- 戻る・進む ----------
+  var undoS=[], redoS=[], lastSnap=null, lastTag=null, _hist=false;
+  function canon(o){ // キー順に左右されない比較用（クラウドから戻ると順番が変わるため）
+    return JSON.stringify(o,function(k,x){ if(x&&typeof x==="object"&&!Array.isArray(x)){ var q={}; Object.keys(x).sort().forEach(function(n){ q[n]=x[n]; }); return q; } return x; });
+  }
+  function record(tag){ // 同じ欄への連続入力は1回分にまとめる
+    var now=canon(state); if(now===lastSnap) return;
+    if(!(tag&&tag===lastTag)){ undoS.push({s:lastSnap,cur:cur}); if(undoS.length>100) undoS.shift(); }
+    redoS=[]; lastSnap=now; lastTag=tag||null; histButtons();
+  }
+  function histButtons(){ document.getElementById("undoBtn").disabled=!undoS.length; document.getElementById("redoBtn").disabled=!redoS.length; }
+  function travel(from,to){
+    if(!from.length) return; var h=from.pop(); to.push({s:lastSnap,cur:h.cur});
+    state=JSON.parse(h.s); cur=h.cur; lastTag=null;
+    _hist=true; try{ save(); }finally{ _hist=false; }
+    lastSnap=canon(state); fillSettings(); hideMoved(); renderAll(); histButtons();
+  }
+  // ---------- ゴミ箱（7日間） ----------
+  function toTrash(list){ var at=Date.now(); list.forEach(function(e){ if(isNum(e.amount)) state.trash.push({e:e,at:at}); }); }
+  function renderTrash(){
+    var box=document.getElementById("trashList"), lim=Date.now()-TRASH_MS; box.innerHTML="";
+    var list=state.trash.filter(function(x){ return x.at>lim; }).sort(function(a,b){ return b.at-a.at||(a.e.date<b.e.date?-1:1); });
+    document.getElementById("trashSum").textContent="ゴミ箱 "+list.length+"件";
+    if(!list.length){ box.innerHTML='<p class="empty">削除した出番は、ここに7日間残ります。</p>'; return; }
+    list.forEach(function(x){
+      var p=parseD(x.e.date), left=Math.max(1,Math.ceil((x.at-lim)/86400000)), d=document.createElement("div"); d.className="item";
+      var tx=document.createElement("div"); tx.textContent=p.y+"/"+p.m+"/"+p.d+"　"+x.e.type+"　"+yen(parseFloat(x.e.amount));
+      var sm=document.createElement("small"); sm.textContent="あと"+left+"日で消えます"; tx.appendChild(sm);
+      var b=document.createElement("button"); b.className="btn"; b.textContent="元に戻す";
+      b.addEventListener("click", function(){ restore([x]); }); d.appendChild(tx); d.appendChild(b); box.appendChild(d);
+    });
+    if(list.length>1){ var a=document.createElement("button"); a.className="btn"; a.style.marginTop="10px"; a.textContent="すべて元に戻す"; a.addEventListener("click", function(){ restore(list); }); box.appendChild(a); }
+  }
+  function restore(list){
+    state.trash=state.trash.filter(function(x){ return list.indexOf(x)<0; });
+    list.forEach(function(x){ state.entries.push(x.e); });
+    save(); hideMoved(); renderAll();
+    var out=list.filter(function(x){ return !inGedo(x.e.date,cur); }); if(out.length) showMoved(out[0].e.date);
+  }
+
+  function save(tag){
     normalize();
+    if(!_applyingRemote&&!_hist) record(typeof tag==="string"?tag:null);
     try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
     var el=document.getElementById("savedNote"); el.textContent="（保存済）";
     clearTimeout(save._t); save._t=setTimeout(function(){ el.textContent=""; },1500);
@@ -364,9 +426,9 @@ table.bonus tr:last-child td { border-bottom: none; }
       dateI.addEventListener("change", function(){ 
         if(!dateI.value){ dateI.value=state.entries[idx].date; return; } // 空の日付にすると行が見えなくなるため戻す
         state.entries[idx].date=dateI.value; save(); renderAll(); showMoved(dateI.value); });
-      amtI.addEventListener("input", function(){ state.entries[idx].amount = amtI.value===""?"":parseFloat(amtI.value); save(); renderResults(); div.querySelector(".pay").textContent = isNum(state.entries[idx].amount)? yen(payOf(state.entries[idx])) : "—"; });
+      amtI.addEventListener("input", function(){ state.entries[idx].amount = amtI.value===""?"":parseFloat(amtI.value); save("amt"+idx); renderResults(); div.querySelector(".pay").textContent = isNum(state.entries[idx].amount)? yen(payOf(state.entries[idx])) : "—"; });
       typeI.addEventListener("change", function(){ state.entries[idx].type=typeI.value; save(); renderAll(); });
-      div.querySelector(".del").addEventListener("click", function(){ state.entries.splice(idx,1); save(); renderAll(); });
+      div.querySelector(".del").addEventListener("click", function(){ toTrash(state.entries.splice(idx,1)); save(); renderAll(); });
       rows.appendChild(div);
     });
   }
@@ -427,7 +489,7 @@ table.bonus tr:last-child td { border-bottom: none; }
   }
 
   function updateMonthLabel(){ var r=gedoRange(cur); document.getElementById("mLabel").textContent=cur.y+"年 "+cur.m+"月度"; document.getElementById("mRange").textContent=r.startTxt+"〜"+r.endTxt+"（"+cur.m+"/"+payDay(cur)+"払い）"; }
-  function renderAll(){ updateMonthLabel(); renderMonthInputs(); renderRows(); renderResults(); }
+  function renderAll(){ updateMonthLabel(); renderMonthInputs(); renderRows(); renderResults(); renderTrash(); }
   function shiftMonth(delta){ var m=cur.m+delta, y=cur.y; while(m>12){m-=12;y++;} while(m<1){m+=12;y--;} cur={y:y,m:m}; hideMoved(); renderAll(); }
 
   // ---------- import / export ----------
@@ -445,6 +507,7 @@ table.bonus tr:last-child td { border-bottom: none; }
       try{
         var s=JSON.parse(reader.result);
         if(!s.settings||!s.entries) throw new Error("形式が違います");
+        if(!Array.isArray(s.trash)) s.trash=state.trash; // 古いファイルでもゴミ箱は残す
         state=s; normalize();
         fillSettings();
         save(); renderAll(); alert("読み込みました。");
@@ -499,6 +562,7 @@ table.bonus tr:last-child td { border-bottom: none; }
     try{
       if(remoteState && remoteState.settings && remoteState.entries){
         state=remoteState; normalize();
+        var rs=canon(state); if(rs!==lastSnap){ undoS=[]; redoS=[]; lastSnap=rs; lastTag=null; histButtons(); } // 他の端末の変更を戻るで消さない
         fillSettings();
         try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
         renderAll();
@@ -515,11 +579,14 @@ table.bonus tr:last-child td { border-bottom: none; }
   // ---------- init ----------
   load(); fillSettings();
   settingsIds.forEach(function(id){
-    document.getElementById(id).addEventListener("input", function(){ syncSettingsFromInputs(); save(); renderAll(); });
+    document.getElementById(id).addEventListener("input", function(){ syncSettingsFromInputs(); save("s_"+id); renderAll(); });
   });
-  cur=gedoOfToday();
+  cur=gedoOfToday(); lastSnap=canon(state);
+  document.getElementById("undoBtn").addEventListener("click", function(){ travel(undoS,redoS); });
+  document.getElementById("redoBtn").addEventListener("click", function(){ travel(redoS,undoS); });
+  document.addEventListener("focusout", function(){ lastTag=null; });
   function monthState(){ var k=gkey(cur); return state.months[k]||(state.months[k]={}); }
-  monthIds.forEach(function(id){ var el=document.getElementById("m_"+id); el.addEventListener("input", function(){ monthState()[id]=el.value===""?"":parseFloat(el.value); save(); renderResults(); }); });
+  monthIds.forEach(function(id){ var el=document.getElementById("m_"+id); el.addEventListener("input", function(){ monthState()[id]=el.value===""?"":parseFloat(el.value); save("m_"+id+gkey(cur)); renderResults(); }); });
   document.getElementById("m_full").addEventListener("change", function(){ monthState().full=this.checked; save(); renderResults(); });
 
   document.getElementById("prevM").addEventListener("click", function(){ shiftMonth(-1); });
@@ -529,7 +596,8 @@ table.bonus tr:last-child td { border-bottom: none; }
   document.getElementById("addShotei").addEventListener("click", function(){ state.entries.push({date:defaultDateFor(cur), amount:"", type:"所定"}); save(); renderAll(); });
   document.getElementById("addKoshutsu").addEventListener("click", function(){ state.entries.push({date:defaultDateFor(cur), amount:"", type:"公出"}); save(); renderAll(); });
   document.getElementById("clearMonth").addEventListener("click", function(){
-    if(!confirm(cur.y+"年"+cur.m+"月度の入力を全て削除しますか？")) return;
+    if(!confirm(cur.y+"年"+cur.m+"月度の出番を全てゴミ箱に移しますか？7日以内なら元に戻せます。")) return;
+    toTrash(state.entries.filter(function(e){ return inGedo(e.date,cur); }));
     state.entries=state.entries.filter(function(e){ return !inGedo(e.date,cur); });
     save(); renderAll();
   });
