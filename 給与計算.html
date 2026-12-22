@@ -53,9 +53,12 @@ input:focus, select:focus { outline: none; border-color: #2563eb; box-shadow: 0 
   .rowhead { grid-template-columns: 1fr 86px 70px 30px; }
   .rowhead .h-pay { display:none; }
   .row { grid-template-columns: 1fr 86px 70px 30px; grid-auto-rows:min-content; }
-  .row .pay { grid-column: 1 / -1; text-align:left; color:#6b7280; font-weight:600; }
+  .row .pay { order:1; grid-column: 1 / -1; text-align:left; color:#6b7280; font-weight:600; }
   .row.koshutsu .pay { color:#b45309; }
 }
+.row input[type=date] { min-height:38px; }
+.row.nodate input[type=date] { border-color:#f59e0b; background:#fffbeb; }
+.row.nodate .pay { grid-column:1 / -1; text-align:left; color:#b45309; font-weight:600; font-size:12px; }
 .empty { color:#9ca3af; font-size:13px; padding:8px 2px; }
 .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 button.btn { border: 1px solid #d1d5db; background: #fff; color: #374151; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
@@ -255,7 +258,8 @@ table.bonus tr:last-child td { border-bottom: none; }
   function gedoRange(g){ var sy=g.y, sm=g.m-1; if(sm<1){ sm=12; sy-=1; } var sd=endDay(sm)+1, ed=endDay(g.m); return { start: sy+"-"+pad(sm)+"-"+pad(sd), end: g.y+"-"+pad(g.m)+"-"+pad(ed), startTxt: sm+"/"+sd, endTxt: g.m+"/"+ed }; }
   function payDay(g){ var d=new Date(g.y,g.m-1,25); function off(){ var w=d.getDay(), k=(d.getMonth()+1)*100+d.getDate(); return w===0||w===6||k===223||k===1123||k===923; } while(off()) d.setDate(d.getDate()-1); return d.getDate(); }
   function inGedo(dateStr, g){ var a=gedoOf(dateStr); return a.y===g.y && a.m===g.m; }
-  function defaultDateFor(g){ var t=todayStr(); return inGedo(t,g)?t:gedoRange(g).end; }
+  // 日付が空欄の出番は、追加した月度を g に持たせておく（計算には入れない）
+  function belongs(e,g){ return e.date? inGedo(e.date,g) : e.g===gkey(g); }
   function isNum(v){ return v!==""&&v!=null&&!isNaN(parseFloat(v)); }
 
   function normalize(){
@@ -265,7 +269,7 @@ table.bonus tr:last-child td { border-bottom: none; }
     if(state.settings.empRate==null) state.settings.empRate=0.5;
     var lim=Date.now()-TRASH_MS;
     state.trash=(Array.isArray(state.trash)?state.trash:[]).filter(function(x){ return x&&x.e&&x.at>lim; });
-    state.entries.forEach(function(e){ if(e.type!=="公出") e.type="所定"; });
+    state.entries.forEach(function(e){ if(e.type!=="公出") e.type="所定"; if(!e.date){ e.date=""; if(!e.g) e.g=gkey(gedoOfToday()); } });
     if(state.settings.rateShotei==null) state.settings.rateShotei=52;
     if(state.settings.rateKoshutsu==null) state.settings.rateKoshutsu=62;
   }
@@ -297,7 +301,7 @@ table.bonus tr:last-child td { border-bottom: none; }
     if(!list.length){ box.innerHTML='<p class="empty">削除した出番は、ここに7日間残ります。</p>'; return; }
     list.forEach(function(x){
       var p=parseD(x.e.date), left=Math.max(1,Math.ceil((x.at-lim)/86400000)), d=document.createElement("div"); d.className="item";
-      var tx=document.createElement("div"); tx.textContent=p.y+"/"+p.m+"/"+p.d+"　"+x.e.type+"　"+yen(parseFloat(x.e.amount));
+      var tx=document.createElement("div"); tx.textContent=(x.e.date? p.y+"/"+p.m+"/"+p.d : "日付なし")+"　"+x.e.type+"　"+yen(parseFloat(x.e.amount));
       var sm=document.createElement("small"); sm.textContent="あと"+left+"日で消えます"; tx.appendChild(sm);
       var b=document.createElement("button"); b.className="btn"; b.textContent="元に戻す";
       b.addEventListener("click", function(){ restore([x]); }); d.appendChild(tx); d.appendChild(b); box.appendChild(d);
@@ -308,7 +312,7 @@ table.bonus tr:last-child td { border-bottom: none; }
     state.trash=state.trash.filter(function(x){ return list.indexOf(x)<0; });
     list.forEach(function(x){ state.entries.push(x.e); });
     save(); hideMoved(); renderAll();
-    var out=list.filter(function(x){ return !inGedo(x.e.date,cur); }); if(out.length) showMoved(out[0].e.date);
+    var out=list.filter(function(x){ return x.e.date&&!inGedo(x.e.date,cur); }); if(out.length) showMoved(out[0].e.date);
   }
 
   function save(tag){
@@ -398,10 +402,11 @@ table.bonus tr:last-child td { border-bottom: none; }
     document.getElementById("m_full").checked=mo.full!==false;
   }
 
+  function payText(e){ return !e.date? "日付を選ぶと計算に入ります" : isNum(e.amount)? yen(payOf(e)) : "—"; }
   var movedTo=null;
   function hideMoved(){ movedTo=null; document.getElementById("movedNote").style.display="none"; }
   function showMoved(ds){ // 日付が表示中の月度の外なら、どの月度に入ったかを知らせる
-    if(inGedo(ds,cur)){ hideMoved(); return; }
+    if(!ds||inGedo(ds,cur)){ hideMoved(); return; }
     var p=parseD(ds), g=gedoOf(ds), rg=gedoRange(g); movedTo=g;
     document.getElementById("movedTxt").textContent=p.m+"/"+p.d+" の出番は "+g.y+"年"+g.m+"月度（"+rg.startTxt+"〜"+rg.endTxt+"、"+g.m+"/"+payDay(g)+"払い）に入りました。";
     document.getElementById("movedBtn").textContent=g.m+"月度を見る";
@@ -410,23 +415,23 @@ table.bonus tr:last-child td { border-bottom: none; }
   function renderRows(){
     var rows=document.getElementById("rows"); rows.innerHTML="";
     var list=state.entries.map(function(e,i){ return {e:e,i:i}; })
-      .filter(function(o){ return inGedo(o.e.date, cur); })
-      .sort(function(a,b){ return a.e.date<b.e.date?-1:(a.e.date>b.e.date?1:0); });
+      .filter(function(o){ return belongs(o.e, cur); })
+      .sort(function(a,b){ var x=a.e.date||"9999", y=b.e.date||"9999"; return x<y?-1:(x>y?1:a.i-b.i); }); // 日付なしは一番下
     if(!list.length){ var p=document.createElement("div"); p.className="empty"; p.textContent="まだ入力がありません。「＋ 所定を追加」または「＋ 公出を追加」から入力してください。"; rows.appendChild(p); return; }
     var dr=gedoRange(cur);
     list.forEach(function(o){
       var e=o.e, idx=o.i;
-      var div=document.createElement("div"); div.className="row"+(e.type==="公出"?" koshutsu":"");
+      var div=document.createElement("div"); div.className="row"+(e.type==="公出"?" koshutsu":"")+(e.date?"":" nodate");
       div.innerHTML='<input type="date" value="'+ (e.date||"") +'" min="'+dr.start+'" max="'+dr.end+'">'+
                     '<input type="number" inputmode="numeric" placeholder="税引き後営収" step="1" value="'+ (isNum(e.amount)?e.amount:"") +'">'+
                     '<select class="'+(e.type==="公出"?"koshutsu":"")+'"><option value="所定"'+(e.type!=="公出"?" selected":"")+'>所定</option><option value="公出"'+(e.type==="公出"?" selected":"")+'>公出</option></select>'+
-                    '<div class="pay">'+ (isNum(e.amount)? yen(payOf(e)) : "—") +'</div>'+
+                    '<div class="pay">'+ payText(e) +'</div>'+
                     '<button class="del" title="削除">×</button>';
       var dateI=div.querySelector('input[type=date]'), amtI=div.querySelector('input[type=number]'), typeI=div.querySelector('select');
       dateI.addEventListener("change", function(){ 
-        if(!dateI.value){ dateI.value=state.entries[idx].date; return; } // 空の日付にすると行が見えなくなるため戻す
+        var en=state.entries[idx]; if(dateI.value) delete en.g; else en.g=gkey(cur);
         state.entries[idx].date=dateI.value; save(); renderAll(); showMoved(dateI.value); });
-      amtI.addEventListener("input", function(){ state.entries[idx].amount = amtI.value===""?"":parseFloat(amtI.value); save("amt"+idx); renderResults(); div.querySelector(".pay").textContent = isNum(state.entries[idx].amount)? yen(payOf(state.entries[idx])) : "—"; });
+      amtI.addEventListener("input", function(){ state.entries[idx].amount = amtI.value===""?"":parseFloat(amtI.value); save("amt"+idx); renderResults(); div.querySelector(".pay").textContent = payText(state.entries[idx]); });
       typeI.addEventListener("change", function(){ state.entries[idx].type=typeI.value; save(); renderAll(); });
       div.querySelector(".del").addEventListener("click", function(){ toTrash(state.entries.splice(idx,1)); save(); renderAll(); });
       rows.appendChild(div);
@@ -463,7 +468,7 @@ table.bonus tr:last-child td { border-bottom: none; }
   function renderBonus(){
     var byKey={}, years={};
     state.entries.forEach(function(e){
-      if(e.type!=="所定"||!isNum(e.amount)) return;
+      if(e.type!=="所定"||!e.date||!isNum(e.amount)) return;
       var g=gedoOf(e.date); var k=gkey(g);
       if(!byKey[k]) byKey[k]={sum:0,n:0};
       byKey[k].sum+=parseFloat(e.amount); byKey[k].n+=1; years[g.y]=true;
@@ -593,12 +598,12 @@ table.bonus tr:last-child td { border-bottom: none; }
   document.getElementById("nextM").addEventListener("click", function(){ shiftMonth(1); });
   document.getElementById("todayBtn").addEventListener("click", function(){ cur=gedoOfToday(); hideMoved(); renderAll(); });
   document.getElementById("movedBtn").addEventListener("click", function(){ if(movedTo) cur=movedTo; hideMoved(); renderAll(); });
-  document.getElementById("addShotei").addEventListener("click", function(){ state.entries.push({date:defaultDateFor(cur), amount:"", type:"所定"}); save(); renderAll(); });
-  document.getElementById("addKoshutsu").addEventListener("click", function(){ state.entries.push({date:defaultDateFor(cur), amount:"", type:"公出"}); save(); renderAll(); });
+  document.getElementById("addShotei").addEventListener("click", function(){ state.entries.push({date:"", g:gkey(cur), amount:"", type:"所定"}); save(); renderAll(); });
+  document.getElementById("addKoshutsu").addEventListener("click", function(){ state.entries.push({date:"", g:gkey(cur), amount:"", type:"公出"}); save(); renderAll(); });
   document.getElementById("clearMonth").addEventListener("click", function(){
     if(!confirm(cur.y+"年"+cur.m+"月度の出番を全てゴミ箱に移しますか？7日以内なら元に戻せます。")) return;
-    toTrash(state.entries.filter(function(e){ return inGedo(e.date,cur); }));
-    state.entries=state.entries.filter(function(e){ return !inGedo(e.date,cur); });
+    toTrash(state.entries.filter(function(e){ return belongs(e,cur); }));
+    state.entries=state.entries.filter(function(e){ return !belongs(e,cur); });
     save(); renderAll();
   });
   document.getElementById("exportBtn").addEventListener("click", doExport);
