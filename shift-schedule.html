@@ -100,6 +100,10 @@
   .task.done .task-text{text-decoration:line-through;color:#9ca3af;background:#fafafa;}
   .task-input{width:100%;border:1px dashed #cbb9f0;border-radius:8px;padding:8px 9px;font-size:15px;background:#fff;}
 
+  .note-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .note-nav input[type=date]{flex:1;min-width:0;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-family:inherit;}
+  .note-nav .btn{flex:none;}
+  #dailyNote{min-height:180px;line-height:1.7;resize:none;overflow:hidden;display:block;}
   .summary{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;}
   .pill{flex:1;min-width:130px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px 12px;}
   .pill .k{font-size:11px;color:var(--sub);font-weight:600;}
@@ -226,6 +230,20 @@
   <div id="warn"></div>
   <div id="sched"></div>
 
+  <!-- 1日のメモ（日付ごと。保存した流れとは別に保存） -->
+  <div class="card" style="margin-bottom:9px">
+    <p class="cardhead">🗒 メモ</p>
+    <div class="note-nav">
+      <button class="btn sec mini" id="notePrev" aria-label="前の日">‹</button>
+      <input type="date" id="noteDate" aria-label="メモの日付">
+      <button class="btn sec mini" id="noteNext" aria-label="次の日">›</button>
+      <button class="btn sec mini" id="noteToday">今日</button>
+    </div>
+    <textarea id="dailyNote" aria-label="1日のメモ" placeholder="この日のメモを自由に書けます"></textarea>
+    <p class="hint">日付ごとに自動保存。朝8時までは前日の出番のメモになります。</p>
+  </div>
+  <div id="kiko"></div>
+
   <div class="card"><div class="summary" id="summary"></div>
     <button class="btn sharebtn" data-openshare style="width:100%;margin-top:12px;padding:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>画像にして共有</button></div>
 
@@ -259,6 +277,7 @@ const PRESET_KEY="taxiShift_presets_v3";
 const V2_KEY="taxiShift_presets_v2";
 const V1_KEY="taxiShift_presets_v1";
 const TRASH_KEY="taxiShift_trash_v1";
+const NOTES_KEY="taxiShift_notes_v1";
 const NEWCAT="__new__";
 const TRASH_TTL=7*24*60*60*1000;
 const FIREBASE_CONFIG={apiKey:"AIzaSyCjVXOMhuDPB0U-p2_FG3sraPjFvP_AQVU",authDomain:"tokyo-75556.firebaseapp.com",projectId:"tokyo-75556",storageBucket:"tokyo-75556.firebasestorage.app",messagingSenderId:"143590278758",appId:"1:143590278758:web:3086b0b046376283b3cfa7"};
@@ -485,7 +504,7 @@ function render(){
   });
   const kiko=document.createElement("div"); kiko.className="seg kiko"; kiko.style.background="#111827"; kiko.style.borderColor="#111827";
   kiko.innerHTML=`<div class="seg-top"><div><span class="tag" style="background:#fff;color:#111827">帰庫</span></div><div class="clock" style="color:#fff">${fmtClock(r.base,r.kikoElapsed)}</div></div>`;
-  S.appendChild(kiko);
+  $("#kiko").replaceChildren(kiko);
   if(fk!==null){ const el=S.querySelector(`[data-k="${fk}"][data-idx="${fx}"]`); if(el){ el.focus(); if(ss!==null){ try{ el.setSelectionRange(ss,se); }catch(e){} } } }
   const notes=[...new Set(r.notes)];
   $("#warn").innerHTML = notes.length? `<div class="banner">⚠ ${notes.join("<br>⚠ ")}</div>`:"";
@@ -501,7 +520,7 @@ function scrollToFirstIncomplete(force){
   const anyDone=state.segments.some(s=>s.done); if(!force && !anyDone) return;
   const S=$("#sched"); const segs=[...S.querySelectorAll(".seg")];
   let target=segs.find(el=>!el.classList.contains("collapsed") && !el.classList.contains("kiko"));
-  if(!target) target=S.querySelector(".seg.kiko");
+  if(!target) target=$(".seg.kiko");
   if(target) target.scrollIntoView({block:"start"});
 }
 
@@ -535,6 +554,39 @@ $("#trashList").addEventListener("click",e=>{
     if(!confirm(`「${(it.cat?it.cat+"／":"")+it.name}」をゴミ箱から完全に削除しますか？（戻せません）`)) return;
     trash=trash.filter(x=>x.id!==id); saveTrash(); renderTrash(); toast("完全に削除しました"); }
 });
+
+/* 1日のメモ：{ "2026-12-29": {t:本文, u:更新時刻} } */
+const noteDirty=new Set(); let noteDay=null;
+function dayStr(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+function workDay(){ const d=new Date(); if(d.getHours()<8) d.setDate(d.getDate()-1); return dayStr(d); }
+let noteAuto=workDay();
+function getNotes(){ const n=storeGet(NOTES_KEY); return (n&&typeof n==="object"&&!Array.isArray(n))?n:{}; }
+function noteFit(){ const t=$("#dailyNote"); const y=window.scrollY; t.style.height="auto"; t.style.height=(t.scrollHeight+2)+"px"; if(window.scrollY!==y) window.scrollTo(0,y); }
+function showNote(day){
+  if(day) noteDay=day;
+  const v=(getNotes()[noteDay]||{}).t||""; const t=$("#dailyNote");
+  if(t.value!==v) t.value=v;
+  $("#noteDate").value=noteDay; noteFit();
+}
+function shiftNote(n){ const [y,m,d]=noteDay.split("-").map(Number); showNote(dayStr(new Date(y,m-1,d+n))); }
+/* 日付ごとに新しい方を採用。手元の方が新しい日は送信対象にする */
+function mergeNotes(inc){
+  const n=getNotes(); inc=(inc&&typeof inc==="object")?inc:{};
+  Object.keys(inc).forEach(k=>{ const v=inc[k]; if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v.t==="string"&&(!n[k]||(v.u||0)>(n[k].u||0))) n[k]={t:v.t,u:v.u||0}; });
+  Object.keys(n).forEach(k=>{ if(!inc[k]||(n[k].u||0)>(inc[k].u||0)) noteDirty.add(k); else noteDirty.delete(k); });
+  storeSet(NOTES_KEY,n); showNote();
+}
+$("#dailyNote").addEventListener("input",e=>{
+  const n=getNotes(); n[noteDay]={t:e.target.value,u:Date.now()}; storeSet(NOTES_KEY,n);
+  noteDirty.add(noteDay); noteFit(); scheduleSync();
+});
+$("#noteDate").addEventListener("change",e=>showNote(e.target.value||workDay()));
+$("#notePrev").addEventListener("click",()=>shiftNote(-1));
+$("#noteNext").addEventListener("click",()=>shiftNote(1));
+$("#noteToday").addEventListener("click",()=>{ noteAuto=workDay(); showNote(noteAuto); });
+window.addEventListener("resize",noteFit);
+/* 開いたまま日をまたいだら、次に画面を開いたとき今日のメモへ */
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) return; const w=workDay(); if(w!==noteAuto){ if(noteDay===noteAuto) showNote(w); noteAuto=w; } });
 
 /* 入力イベント */
 $("#dayMemo").addEventListener("input",e=>{state.dayMemo=e.target.value;persistLast();});
@@ -630,13 +682,15 @@ async function cloudPull(){
       if(d.presets && typeof d.presets==="object") storeSet(PRESET_KEY, d.presets);
       if(Array.isArray(d.trash)){ trash=d.trash.slice(); storeSet(TRASH_KEY, trash); }
       if(d.last){ applySnapshot(d.last); state.flowName=d.last.flowName||""; state.flowCat=d.last.flowCat||""; state.currentId=d.last.currentId||null; storeSet(LAST_KEY, d.last); }
+      mergeNotes(d.notes);
       purgeTrash();
       refreshPresetList(state.currentId||""); $("#presetName").value=state.flowName; setCatUI(state.flowCat);
       renderTrash(); syncInputs(); updateCurFlow(); render();
       toast("クラウドから読み込みました");
-    }else{ _pulling=false; await cloudPushNow(); return; }
+    }else{ mergeNotes(d.notes); _pulling=false; await cloudPushNow(); return; }
   }catch(e){ console.warn(e); setAuthStatus("同期エラー："+esc(e.code||e.message)+"（Firestoreのルール設定が必要かも）", true); }
   finally{ _pulling=false; }
+  if(noteDirty.size) scheduleSync();
 }
 async function cloudPushNow(){
   if(!fbReady||!fbUser||_pulling) return;
@@ -644,8 +698,11 @@ async function cloudPushNow(){
     const last=storeGet(LAST_KEY)||snapshot();
     const data={ presets:getPresets(), last:last, trash:trash, updatedAt:firebase.firestore.FieldValue.serverTimestamp() };
     const ref=fbDb.collection(CLOUD_COLLECTION).doc(fbUser.uid);
-    try{ await ref.update(data); }
-    catch(e){ if(e && (e.code==="not-found"||/No document to update/i.test(e.message||""))){ await ref.set(data); } else { throw e; } }
+    const notes=getNotes(), sent={}; noteDirty.forEach(k=>{ if(notes[k]) sent[k]=notes[k]; });
+    const upd={...data}; Object.keys(sent).forEach(k=>{ upd["notes."+k]=sent[k]; }); /* 変えた日だけ送り、他の端末のメモを消さない */
+    try{ await ref.update(upd); }
+    catch(e){ if(e && (e.code==="not-found"||/No document to update/i.test(e.message||""))){ await ref.set({...data, notes}); } else { throw e; } }
+    const cur=getNotes(); Object.keys(sent).forEach(k=>{ if(cur[k]&&cur[k].u===sent[k].u) noteDirty.delete(k); });
   }catch(e){ console.warn(e); setAuthStatus("クラウド保存エラー："+esc(e.code||e.message), true); }
 }
 function scheduleSync(){ if(!fbReady||!fbUser||_pulling) return; clearTimeout(_syncT); _syncT=setTimeout(cloudPushNow,900); }
@@ -696,7 +753,7 @@ $("#delPreset").addEventListener("click",()=>{
 /* JSON */
 $("#exportJson").addEventListener("click",()=>{
   const data={ _app:"taxiShift", version:4, exportedAt:new Date().toISOString(),
-    presets:getPresets(), trash:trash,
+    presets:getPresets(), trash:trash, notes:getNotes(),
     last:(function(){const s=snapshot();s.flowName=state.flowName;s.flowCat=state.flowCat;s.currentId=state.currentId;return s;})() };
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob); const a=document.createElement("a");
@@ -716,6 +773,7 @@ $("#importJson").addEventListener("change",e=>{
         savePresets(p); refreshPresetList();
       }
       if(Array.isArray(d.trash)){ const ids=new Set(trash.map(t=>t.id)); d.trash.forEach(t=>{ if(t&&t.id&&!ids.has(t.id)){ trash.push(t); ids.add(t.id); } }); purgeTrash(); saveTrash(); renderTrash(); }
+      if(d && d.notes){ mergeNotes(d.notes); if(fbUser) Object.keys(getNotes()).forEach(k=>noteDirty.add(k)); scheduleSync(); }
       let extra="";
       if(d && d.last){
         if(confirm(`パターン${n}件を読み込みました。\n表示中の内容も置き換えますか？`)){
@@ -808,7 +866,7 @@ $("#shareSave").addEventListener("click",()=>{
   else { defaultSegments(); }
   refreshPresetList(state.currentId||"");
   $("#presetName").value=state.flowName; setCatUI(state.flowCat);
-  renderTrash(); syncInputs(); updateCurFlow(); render();
+  renderTrash(); syncInputs(); updateCurFlow(); render(); showNote(noteAuto);
   setTimeout(()=>scrollToFirstIncomplete(false),60);
   fbInit();
 })();
